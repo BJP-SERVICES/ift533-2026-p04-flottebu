@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion Administrateur – FlotteBus</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+    <div class="auth-card-container">
+        <!-- Logo Header -->
+        <div class="text-center mb-4">
+            <a href="index.html" class="fb-brand fb-brand-light">
+                <div class="fb-brand-icon">
+                    <i class="bi bi-bus-front-fill"></i>
+                </div>
+                <span>Flotte<span class="fb-brand-accent">Bus</span></span>
+            </a>
+        </div>
+
+        <div class="auth-card">
+            <div class="text-center">
+                <span class="auth-badge-role auth-badge-admin">
+                    <i class="bi bi-shield-check"></i> Espace Sécurisé
+                </span>
+                <h1 class="auth-title">Connexion Administration</h1>
+                <p class="auth-subtitle">Console de gestion globale et régulation de la flotte</p>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div id="authAlert" class="auth-alert alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span id="authAlertMessage">Erreur d'authentification</span>
+            </div>
+
+            <!-- Formulaire de Connexion Administrateur -->
+            <form id="formLoginAdmin" novalidate>
+                <div class="auth-form-group">
+                    <label for="usernameAdmin" class="form-label">Identifiant Administrateur</label>
+                    <div class="auth-input-group">
+                        <input type="text" class="form-control" id="usernameAdmin" placeholder="Ex: admin" required autofocus autocomplete="username">
+                        <i class="bi bi-shield-lock input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="passwordAdmin" class="form-label">Mot de passe</label>
+                    <div class="auth-input-group">
+                        <input type="password" class="form-control" id="passwordAdmin" placeholder="••••••••" required autocomplete="current-password">
+                        <i class="bi bi-key input-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Boutons obligatoires -->
+                <button type="submit" class="btn btn-fb-navy auth-btn-submit" style="background: linear-gradient(135deg, #1976D2 0%, #102A43 100%);">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </button>
+
+                <div class="text-center mt-3">
+                    <a href="index.html" class="btn btn-link text-decoration-none text-muted small">
+                        <i class="bi bi-arrow-left me-1"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </form>
+
+            <div class="auth-divider">Gestion des accès</div>
+
+            <div class="alert alert-light border small text-muted mb-0">
+                <i class="bi bi-shield-exclamation text-warning me-1"></i>
+                <strong>Accès restreint :</strong> Aucune inscription publique autorisée. Les comptes administrateurs sont délivrés en interne par la direction technique.
+            </div>
+
+            <!-- Comptes de démonstration interactifs -->
+            <div class="demo-accounts-box">
+                <div class="demo-title">
+                    <i class="bi bi-person-fill-gear text-primary"></i>
+                    <span>Comptes Administrateur Démo (cliquez pour tester)</span>
+                </div>
+
+                <div class="demo-account-item" onclick="remplirDemo('admin', 'admin123')">
+                    <div>
+                        <strong>Armel Kamga</strong> (Super Admin)<br>
+                        Identifiant: <code>admin</code>
+                    </div>
+                    <span class="demo-badge-click">Tester</span>
+                </div>
+
+                <div class="demo-account-item" onclick="remplirDemo('marthe', 'admin123')">
+                    <div>
+                        <strong>Marthe Ngo Biboum</strong> (Régulatrice)<br>
+                        Identifiant: <code>marthe</code>
+                    </div>
+                    <span class="demo-badge-click">Tester</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4 text-white-50 small">
+            © 2026 FlotteBus — Tous droits réservés.
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function remplirDemo(identifiant, mdp) {
+            document.getElementById('usernameAdmin').value = identifiant;
+            document.getElementById('passwordAdmin').value = mdp;
+            document.getElementById('authAlert').style.display = 'none';
+        }
+
+        document.getElementById('formLoginAdmin').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('authAlert');
+            const alertMsg = document.getElementById('authAlertMessage');
+            alertBox.style.display = 'none';
+
+            const username = document.getElementById('usernameAdmin').value.trim();
+            const password = document.getElementById('passwordAdmin').value;
+
+            const res = FlotteBusAuth.loginAdmin(username, password);
+            if (res.success) {
+                window.location.href = 'dashboard-admin.html';
+            } else {
+                alertMsg.textContent = res.message;
+                alertBox.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
