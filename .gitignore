@@ -16,6 +16,7 @@ data/generated/
 *.log
 docker-volumes/
 var/
+data/cassandra_store.json
 
 # Fichiers système
 .DS_Store
