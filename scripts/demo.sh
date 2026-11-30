@@ -132,7 +132,7 @@ $res2 = $c->query($cql, [$departId, $siegeTest, "res-uuid-2", "VOY-B", date("c")
 
 if (!($res2["applied"] ?? true)) {
     echo " -> Demande 2 (Voyageur B) : [APPLIED=FALSE] Conflit détecté par consensus Paxos ! Réservation rejetée (Code 409 Conflict)\n";
-    echo " ==> Succès : L'unicité du siège est STRICTEMENT garantie par Cassandra LWT IF NOT EXISTS.\n";
+    echo " ==> Succès : L unicité du siège est STRICTEMENT garantie par Cassandra LWT IF NOT EXISTS.\n";
 } else {
     echo " -> ERREUR : Double réservation non bloquée !\n";
 }
