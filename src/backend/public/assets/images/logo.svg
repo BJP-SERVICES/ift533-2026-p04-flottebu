@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60" fill="none">
+  <defs>
+    <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1976D2" />
+      <stop offset="100%" stop-color="#102A43" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#60A5FA" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon Container -->
+  <rect x="4" y="6" width="48" height="48" rx="14" fill="url(#busGrad)" filter="drop-shadow(0px 4px 6px rgba(25, 118, 210, 0.3))"/>
+  
+  <!-- Modern Bus Silhouette Inside -->
+  <path d="M16 22C16 19.5 18 18 20.5 18H35.5C38 18 40 19.5 40 22V36C40 37.5 39 39 37 39H19C17 39 16 37.5 16 36V22Z" fill="white" fill-opacity="0.95"/>
+  <path d="M19 22H37V29H19V22Z" fill="#102A43" fill-opacity="0.85"/>
+  <!-- Windows -->
+  <rect x="21" y="24" width="4" height="3.5" rx="0.5" fill="#38BDF8"/>
+  <rect x="26.5" y="24" width="4" height="3.5" rx="0.5" fill="#38BDF8"/>
+  <rect x="32" y="24" width="3.5" height="3.5" rx="0.5" fill="#38BDF8"/>
+  <!-- Wheels -->
+  <circle cx="22" cy="39" r="2.5" fill="#102A43"/>
+  <circle cx="22" cy="39" r="1" fill="white"/>
+  <circle cx="34" cy="39" r="2.5" fill="#102A43"/>
+  <circle cx="34" cy="39" r="1" fill="white"/>
+  <!-- Headlights -->
+  <circle cx="18" cy="34" r="1" fill="#F59E0B"/>
+  <circle cx="38" cy="34" r="1" fill="#F59E0B"/>
+
+  <!-- Brand Typography -->
+  <text x="64" y="34" font-family="'Poppins', sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">
+    Flotte<tspan fill="#38BDF8">Bus</tspan>
+  </text>
+  <text x="65" y="47" font-family="'Inter', sans-serif" font-size="9" font-weight="600" fill="#94A3B8" letter-spacing="1.2">
+    INTERURBAIN CAMEROUN
+  </text>
+</svg>

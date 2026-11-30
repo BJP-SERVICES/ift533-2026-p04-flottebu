@@ -35,21 +35,34 @@ Config::load();
 
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
-// Si l'URI demande un fichier frontend statique ou la racine, servir le frontend
+// Si l'URI demande la racine
 if ($uri === '/' || $uri === '/index.html') {
-    $frontendFile = __DIR__ . '/../../frontend/index.html';
-    if (file_exists($frontendFile)) {
-        readfile($frontendFile);
-        exit;
+    $indexCandidates = [__DIR__ . '/index.html', __DIR__ . '/../../frontend/index.html'];
+    foreach ($indexCandidates as $cand) {
+        if (file_exists($cand)) {
+            header('Content-Type: text/html; charset=utf-8');
+            readfile($cand);
+            exit;
+        }
     }
 }
 
-// Servir les fichiers frontend statiques si l'URL correspond à une page HTML ou un asset
+// Servir les fichiers frontend statiques (pages HTML, css, js, images)
+$publicRoot = realpath(__DIR__);
 $frontendRoot = realpath(__DIR__ . '/../../frontend');
-$requestedFile = realpath($frontendRoot . '/' . ltrim($uri, '/'));
 
-if ($requestedFile && str_starts_with($requestedFile, $frontendRoot) && is_file($requestedFile)) {
-    $ext = pathinfo($requestedFile, PATHINFO_EXTENSION);
+$requestedInPublic = $publicRoot ? realpath($publicRoot . '/' . ltrim($uri, '/')) : false;
+$requestedInFrontend = $frontendRoot ? realpath($frontendRoot . '/' . ltrim($uri, '/')) : false;
+
+$targetFile = null;
+if ($requestedInPublic && str_starts_with($requestedInPublic, $publicRoot) && is_file($requestedInPublic) && $requestedInPublic !== __FILE__) {
+    $targetFile = $requestedInPublic;
+} elseif ($requestedInFrontend && str_starts_with($requestedInFrontend, $frontendRoot) && is_file($requestedInFrontend)) {
+    $targetFile = $requestedInFrontend;
+}
+
+if ($targetFile) {
+    $ext = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
     $mimes = [
         'html' => 'text/html; charset=utf-8',
         'css' => 'text/css; charset=utf-8',
@@ -57,10 +70,15 @@ if ($requestedFile && str_starts_with($requestedFile, $frontendRoot) && is_file(
         'svg' => 'image/svg+xml',
         'json' => 'application/json',
         'png' => 'image/png',
-        'jpg' => 'image/jpeg'
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'ico' => 'image/x-icon',
+        'woff2' => 'font/woff2',
+        'woff' => 'font/woff',
+        'ttf' => 'font/ttf'
     ];
     header('Content-Type: ' . ($mimes[$ext] ?? 'text/plain'));
-    readfile($requestedFile);
+    readfile($targetFile);
     exit;
 }
 

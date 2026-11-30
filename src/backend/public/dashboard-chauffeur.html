@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Chauffeur – FlotteBus</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS (Cartographie & GPS) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body style="background-color: var(--fb-bg-gray);">
+
+    <!-- Barre de Navigation Chauffeur -->
+    <nav class="chauffeur-navbar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="dashboard-chauffeur.html" class="fb-brand fb-brand-light">
+                <div class="fb-brand-icon">
+                    <i class="bi bi-bus-front-fill"></i>
+                </div>
+                <span>Flotte<span class="fb-brand-accent">Bus</span></span>
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-none d-md-flex flex-column text-end">
+                    <span class="fw-bold text-white small" id="topNavDriverName">Chauffeur FlotteBus</span>
+                    <span class="text-white-50" style="font-size: 0.75rem;">Portail Consultation</span>
+                </div>
+                <button id="btnLogout" class="btn btn-sm btn-outline-light d-flex align-items-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="d-none d-sm-inline">Déconnexion</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteneur Principal -->
+    <main class="container py-4">
+
+        <!-- En-tête : Bienvenue, Matricule, Date du jour -->
+        <div class="chauffeur-header-card">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 bg-white bg-opacity-10 rounded-pill mb-2 small">
+                        <i class="bi bi-person-badge text-info"></i>
+                        <span>Matricule professionnel : <strong id="driverMatricule">---</strong></span>
+                    </div>
+                    <h1 class="h2 fw-bold text-white mb-1">
+                        Bienvenue, <span id="driverName">Chauffeur</span>
+                    </h1>
+                    <p class="text-white-50 mb-0">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i> Ville de rattachement : <strong class="text-white" id="driverCity">---</strong>
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <div class="d-inline-block text-lg-end text-start p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-10">
+                        <div class="small text-white-50 text-uppercase fw-bold">Date du jour</div>
+                        <div class="fw-bold text-white fs-6 text-capitalize" id="currentDateText">
+                            ---
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bannière d'information sur les restrictions du chauffeur -->
+        <div class="restriction-banner shadow-sm">
+            <i class="bi bi-shield-lock-fill fs-4 flex-shrink-0"></i>
+            <div>
+                <strong>Espace en mode consultation uniquement :</strong> Vous pouvez consulter vos trajets, vos informations et votre emploi du temps hebdomadaire. Toute modification de planning ou de véhicule est réservée à la direction de FlotteBus.
+            </div>
+        </div>
+
+        <!-- Section B : Résumé du prochain voyage -->
+        <section class="mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 fw-bold text-navy mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-signpost-split-fill text-primary"></i> Résumé de votre prochain voyage
+                </h2>
+            </div>
+            
+            <div id="nextTripContainer">
+                <!-- Rempli dynamiquement par chauffeur.js -->
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section C : Emploi du temps de la semaine -->
+        <section class="mb-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold text-navy mb-1 d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-week-fill text-primary"></i> Emploi du temps hebdomadaire
+                    </h2>
+                    <p class="text-muted small mb-0">Tous vos trajets programmés pour la semaine sélectionnée</p>
+                </div>
+
+                <!-- Navigation Semaine Précédente / Semaine Suivante -->
+                <div class="d-flex align-items-center gap-2">
+                    <button id="btnPrevWeek" class="btn btn-sm btn-outline-secondary" title="Semaine précédente">
+                        <i class="bi bi-chevron-left me-1"></i> Précédente
+                    </button>
+                    <button id="btnCurrentWeek" class="btn btn-sm btn-fb-outline-primary" title="Revenir à la semaine actuelle">
+                        Cette semaine
+                    </button>
+                    <button id="btnNextWeek" class="btn btn-sm btn-outline-secondary" title="Semaine suivante">
+                        Suivante <i class="bi bi-chevron-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Carte Emploi du temps -->
+            <div class="card-fb p-3 p-md-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                    <div class="fw-bold text-navy fs-6" id="weekRangeLabel">
+                        Semaine en cours
+                    </div>
+                    <span class="badge bg-light text-muted border">
+                        <i class="bi bi-info-circle me-1"></i> Mise à jour automatique
+                    </span>
+                </div>
+
+                <!-- Tableau de l'emploi du temps -->
+                <div class="table-responsive">
+                    <table class="table-modern" id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th>Jour</th>
+                                <th>Date</th>
+                                <th>Ville de départ</th>
+                                <th>Destination</th>
+                                <th>Heure de départ</th>
+                                <th>Car attribué</th>
+                                <th>Statut</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody">
+                            <!-- Rempli par chauffeur.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Message Aucun voyage prévu -->
+                <div id="scheduleEmptyMessage" class="empty-state" style="display: none;">
+                    <i class="bi bi-calendar-x empty-state-icon"></i>
+                    <h5 class="fw-bold text-navy">Aucun voyage programmé pour cette semaine.</h5>
+                    <p class="text-muted mb-3">Profitez de votre repos ou vérifiez les semaines adjacentes.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="text-center py-4 border-top bg-white mt-auto text-muted small">
+        <div class="container">
+            © 2026 FlotteBus — Tous droits réservés.
+        </div>
+    </footer>
+
+    <!-- Fenêtre Modale : Détails d'un voyage (Détails du trajet) -->
+    <div class="modal fade" id="modalDetailsVoyage" tabindex="-1" aria-labelledby="modalDetailsVoyageLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-navy" id="modalDetailsVoyageLabel">
+                        <i class="bi bi-ticket-detailed-fill text-primary me-2"></i> Détails de la feuille de route
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center pb-3 border-bottom mb-3">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1" id="modalTrajetId">TRJ-000</span>
+                        <div class="h4 fw-bold text-navy mb-0">
+                            <span id="modalTrajetDepart">---</span>
+                            <i class="bi bi-arrow-right text-primary mx-2"></i>
+                            <span id="modalTrajetDestination">---</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Date du départ</label>
+                            <div class="fw-semibold text-dark" id="modalTrajetDate">---</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Heure de départ</label>
+                            <div class="fw-bold text-primary fs-5" id="modalTrajetHeure">---</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Véhicule affecté</label>
+                            <div class="fw-semibold text-dark" id="modalTrajetCar">---</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Immatriculation</label>
+                            <div><span class="badge bg-light text-dark border" id="modalTrajetImmat">---</span></div>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Prix passager</label>
+                            <div class="fw-semibold text-dark" id="modalTrajetPrix">---</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted text-uppercase fw-bold">Statut du trajet</label>
+                            <div><span class="badge bg-warning-subtle text-warning-emphasis border text-capitalize" id="modalTrajetStatut">---</span></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase fw-bold">Consignes & Observations</label>
+                            <div class="p-3 bg-light rounded text-muted small" id="modalTrajetObs">---</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fenêtre Modale : Navigation & GPS en Direct -->
+    <div class="modal fade" id="modalGPSChauffeur" tabindex="-1" aria-labelledby="modalGPSChauffeurLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-navy text-white" style="background-color: var(--fb-navy);">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-broadcast fs-4 text-info"></i>
+                        <div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="modalGPSChauffeurLabel">
+                                Navigation & Suivi GPS en direct
+                            </h5>
+                            <small class="text-white-50">Localisation par puce GPS du smartphone & Guidage routier</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <!-- Bandeau Indicateurs GPS -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-4">
+                            <div class="p-2 bg-light rounded border text-center">
+                                <span class="small text-muted d-block text-uppercase fw-bold">Destination</span>
+                                <strong class="text-navy fs-6" id="gpsModalDestination">---</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-2 bg-light rounded border text-center">
+                                <span class="small text-muted d-block text-uppercase fw-bold">Distance estimée</span>
+                                <strong class="text-primary fs-6" id="gpsModalDistance">--- km</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-2 bg-light rounded border text-center">
+                                <span class="small text-muted d-block text-uppercase fw-bold">Temps estimé</span>
+                                <strong class="text-success fs-6" id="gpsModalTemps">---</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carte Leaflet -->
+                    <div class="map-container-wrapper mb-3" id="mapChauffeurGPS">
+                        <!-- La carte Leaflet est injectée ici -->
+                    </div>
+
+                    <!-- État du capteur GPS du smartphone -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between p-3 rounded bg-light border gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="spinner-grow spinner-grow-sm text-primary" id="gpsPulseIndicator" style="display: none;" role="status"></span>
+                            <i class="bi bi-geo-alt-fill text-muted fs-5" id="gpsStaticIcon"></i>
+                            <div>
+                                <div class="fw-bold small text-navy" id="gpsStatusTitle">Puce GPS du téléphone en attente</div>
+                                <div class="text-muted" style="font-size: 0.78rem;" id="gpsStatusDetails">Cliquez pour autoriser la détection de votre position exacte</div>
+                            </div>
+                        </div>
+                        <button type="button" id="btnActiverGPS" class="btn btn-sm btn-primary">
+                            <i class="bi bi-crosshair me-1"></i> Activer mon vrai GPS
+                        </button>
+                    </div>
+
+                    <!-- Actions d'aide à la conduite -->
+                    <div class="mt-3 p-3 bg-primary-subtle rounded border border-primary-subtle d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="small">
+                            <i class="bi bi-google text-danger me-1"></i>
+                            <strong>Guidage vocal en direct :</strong> Vous pouvez basculer l'itinéraire directement dans votre application <strong>Google Maps</strong>.
+                        </div>
+                        <a id="btnOuvrirGoogleMaps" href="#" target="_blank" class="btn btn-sm btn-success fw-bold">
+                            <i class="bi bi-compass-fill me-1"></i> Ouvrir dans Google Maps
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer la carte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS (Cartographie Gratuite) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chauffeur.js"></script>
+</body>
+</html>

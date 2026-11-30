@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emplois du Temps & Plannings – FlotteBus</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="admin-wrapper">
+        <!-- Menu Latéral -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <a href="../dashboard-admin.html" class="fb-brand fb-brand-light">
+                    <div class="fb-brand-icon">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </div>
+                    <span>Flotte<span class="fb-brand-accent">Bus</span></span>
+                </a>
+            </div>
+
+            <ul class="admin-nav">
+                <li class="admin-nav-item">
+                    <a href="../dashboard-admin.html" class="admin-nav-link">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="carte-gps.html" class="admin-nav-link">
+                        <i class="bi bi-broadcast"></i>
+                        <span>Suivi GPS en direct</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="cars.html" class="admin-nav-link">
+                        <i class="bi bi-bus-front"></i>
+                        <span>Gestion des cars</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="chauffeurs.html" class="admin-nav-link">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Gestion des chauffeurs</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="trajets.html" class="admin-nav-link">
+                        <i class="bi bi-map-fill"></i>
+                        <span>Gestion des trajets</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="plannings.html" class="admin-nav-link active">
+                        <i class="bi bi-calendar3-week-fill"></i>
+                        <span>Emplois du temps</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="administrateurs.html" class="admin-nav-link">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Gestion des administrateurs</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-info mb-3">
+                    <div class="admin-user-avatar" id="adminAvatar">AD</div>
+                    <div class="admin-user-meta">
+                        <div class="admin-user-name" id="adminCurrentName">Administrateur</div>
+                        <div class="admin-user-role">Console Admin</div>
+                    </div>
+                </div>
+                <button id="btnLogout" class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Zone Principale -->
+        <main class="admin-main">
+            <!-- Barre supérieure -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn-toggle-sidebar" id="btnToggleSidebar" aria-label="Menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h1 class="h4 fw-bold text-navy mb-0">Emplois du Temps & Affectations</h1>
+                        <span class="text-muted small">Planification hebdomadaire des chauffeurs avec contrôle strict des conflits</span>
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn btn-fb-primary" onclick="ouvrirModalAffectation()">
+                        <i class="bi bi-calendar-plus"></i> Affecter un voyage
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+
+                <!-- Bannière explicative de la règle fondamentale -->
+                <div class="alert alert-primary border-primary-subtle d-flex align-items-center gap-3 shadow-sm mb-4">
+                    <i class="bi bi-arrow-repeat fs-3 text-primary flex-shrink-0"></i>
+                    <div class="small">
+                        <strong>Synchronisation instantanée :</strong> Tout voyage affecté ici à un chauffeur apparaîtra automatiquement dans son tableau de bord dès sa connexion. La ville de rattachement du chauffeur est pré-remplie comme ville de départ par défaut.
+                    </div>
+                </div>
+
+                <!-- Barre d'outils de filtrage hebdomadaire -->
+                <div class="toolbar-card">
+                    <div class="row g-3 align-items-center justify-content-between">
+                        <!-- Filtre par Chauffeur -->
+                        <div class="col-md-5 col-lg-4">
+                            <label for="filterPlanningChauffeur" class="form-label small mb-1">Filtrer par Chauffeur :</label>
+                            <select id="filterPlanningChauffeur" class="form-select">
+                                <option value="tous">Tous les chauffeurs</option>
+                            </select>
+                        </div>
+
+                        <!-- Navigation par Semaine -->
+                        <div class="col-md-7 col-lg-6 text-md-end">
+                            <label class="form-label small mb-1 d-block">Navigation chronologique :</label>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <button id="btnPlanningPrevWeek" class="btn btn-sm btn-outline-secondary" title="Semaine précédente">
+                                    <i class="bi bi-chevron-left me-1"></i> Précédente
+                                </button>
+                                <button id="btnPlanningCurrentWeek" class="btn btn-sm btn-fb-outline-primary" title="Semaine en cours">
+                                    Cette semaine
+                                </button>
+                                <button id="btnPlanningNextWeek" class="btn btn-sm btn-outline-secondary" title="Semaine suivante">
+                                    Suivante <i class="bi bi-chevron-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grille d'emploi du temps hebdomadaire -->
+                <div class="card-fb p-4">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                        <div class="fw-bold text-navy fs-5" id="planningWeekLabel">
+                            Semaine en cours
+                        </div>
+                        <span class="badge bg-light text-navy border">
+                            <i class="bi bi-shield-check text-success me-1"></i> Vérification des horaires active
+                        </span>
+                    </div>
+
+                    <div id="planningTableContainer" class="table-responsive">
+                        <table class="table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Jour</th>
+                                    <th>Date</th>
+                                    <th>Chauffeur Assigné</th>
+                                    <th>Trajet (Départ → Destination)</th>
+                                    <th>Heure Départ</th>
+                                    <th>Car Attribué</th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planningTbody">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Message vide -->
+                    <div id="planningEmptyMessage" class="empty-state" style="display: none;">
+                        <i class="bi bi-calendar-x empty-state-icon"></i>
+                        <h5 class="fw-bold text-navy">Aucun voyage planifié pour cette semaine et ce filtre.</h5>
+                        <p class="text-muted mb-3">Cliquez sur « Affecter un voyage » pour programmer un nouveau départ.</p>
+                        <button class="btn btn-sm btn-fb-primary" onclick="ouvrirModalAffectation()">
+                            <i class="bi bi-calendar-plus me-1"></i> Affecter un voyage maintenant
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modale Affectation de Voyage (Étapes 1 à 6 de la section 7.E) -->
+    <div class="modal fade" id="modalAffectation" tabindex="-1" aria-labelledby="modalAffectationLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="formAffectation">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-navy" id="modalAffectationLabel">
+                            <i class="bi bi-calendar-plus-fill text-primary me-2"></i> Planifier un voyage pour un chauffeur
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="affectTrajetId">
+
+                        <!-- Alerte Conflit dynamique -->
+                        <div id="affectAlertConflict" class="alert alert-danger shadow-sm" style="display: none;" role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-exclamation-triangle-fill fs-4 flex-shrink-0"></i>
+                                <div id="affectAlertConflictMsg">Conflit détecté !</div>
+                            </div>
+                        </div>
+
+                        <!-- Étape 1 : Sélectionner un chauffeur -->
+                        <div class="mb-3">
+                            <label for="affectChauffeur" class="form-label">1. Sélectionner le chauffeur <span class="text-danger">*</span></label>
+                            <select id="affectChauffeur" class="form-select" required>
+                                <!-- Rempli dynamiquement -->
+                            </select>
+                            <div class="form-text small">La ville de rattachement du chauffeur sera automatiquement proposée pour le départ.</div>
+                        </div>
+
+                        <!-- Étape 2 : Date et Heure -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="affectDate" class="form-label">2. Date du voyage <span class="text-danger">*</span></label>
+                                <input type="date" id="affectDate" class="form-control" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="affectHeure" class="form-label">Heure de départ <span class="text-danger">*</span></label>
+                                <input type="time" id="affectHeure" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <!-- Étapes 3 et 4 : Ville de départ & Destination -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="affectDepart" class="form-label">3. Ville de départ <span class="text-danger">*</span></label>
+                                <select id="affectDepart" class="form-select" required>
+                                    <option value="Yaoundé">Yaoundé</option>
+                                    <option value="Douala">Douala</option>
+                                    <option value="Ngaoundéré">Ngaoundéré</option>
+                                    <option value="Garoua">Garoua</option>
+                                    <option value="Maroua">Maroua</option>
+                                    <option value="Bafoussam">Bafoussam</option>
+                                    <option value="Bertoua">Bertoua</option>
+                                    <option value="Bamenda">Bamenda</option>
+                                    <option value="Kribi">Kribi</option>
+                                    <option value="Limbe">Limbe</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="affectDestination" class="form-label">4. Ville d'arrivée (Destination) <span class="text-danger">*</span></label>
+                                <select id="affectDestination" class="form-select" required>
+                                    <option value="Douala">Douala</option>
+                                    <option value="Yaoundé">Yaoundé</option>
+                                    <option value="Ngaoundéré">Ngaoundéré</option>
+                                    <option value="Garoua">Garoua</option>
+                                    <option value="Maroua">Maroua</option>
+                                    <option value="Bafoussam">Bafoussam</option>
+                                    <option value="Bertoua">Bertoua</option>
+                                    <option value="Bamenda">Bamenda</option>
+                                    <option value="Kribi">Kribi</option>
+                                    <option value="Limbe">Limbe</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Étape 5 : Sélectionner un car disponible -->
+                        <div class="mb-3">
+                            <label for="affectCar" class="form-label">5. Sélectionner un car de la flotte <span class="text-danger">*</span></label>
+                            <select id="affectCar" class="form-select" required>
+                                <!-- Rempli dynamiquement -->
+                            </select>
+                        </div>
+
+                        <!-- Statut et Prix -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="affectPrix" class="form-label">Tarif du billet (FCFA)</label>
+                                <input type="number" id="affectPrix" class="form-control" placeholder="Ex: 6500" min="1000" step="500">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="affectStatut" class="form-label">Statut du voyage <span class="text-danger">*</span></label>
+                                <select id="affectStatut" class="form-select" required>
+                                    <option value="programmé">Programmé</option>
+                                    <option value="en service">En service</option>
+                                    <option value="terminé">Terminé</option>
+                                    <option value="annulé">Annulé</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="affectObs" class="form-label">Observations et consignes au chauffeur</label>
+                            <textarea id="affectObs" class="form-control" rows="2" placeholder="Ex: Départ gare routière principale. Vérifier carnet de bord."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <!-- Étape 6 : Enregistrer l'affectation -->
+                        <button type="submit" class="btn btn-fb-primary">
+                            <i class="bi bi-calendar-check-fill"></i> 6. Enregistrer l'affectation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Confirmation Suppression -->
+    <div class="modal fade" id="modalConfirmDelete" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center p-3">
+                <div class="modal-body">
+                    <div class="text-danger mb-3">
+                        <i class="bi bi-trash fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Retirer du planning ?</h5>
+                    <p class="text-muted small mb-0">
+                        Le voyage ne sera plus visible dans l'emploi du temps du chauffeur.
+                    </p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center gap-2 pt-0">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="btnConfirmDeletePlanning" class="btn btn-sm btn-danger">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/plannings.js"></script>
+</body>
+</html>

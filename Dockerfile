@@ -23,5 +23,5 @@ COPY . .
 # Exposer le port de l'application
 EXPOSE 8080
 
-# Script d'entrée par défaut
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "src/backend/public"]
+# Script d'entrée par défaut avec routage vers index.php
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "src/backend/public", "src/backend/public/index.php"]

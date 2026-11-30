@@ -137,19 +137,21 @@
         }
 
         .portal-voyageur .portal-icon-wrapper {
-            background: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.25);
             color: #10B981;
         }
 
         .portal-card.portal-voyageur:hover::before {
             background: linear-gradient(90deg, #10B981, #065F46);
         }
-            background: rgba(56, 189, 248, 0.2);
+
+        .portal-chauffeur .portal-icon-wrapper {
+            background: rgba(56, 189, 248, 0.25);
             color: #38BDF8;
         }
 
         .portal-admin .portal-icon-wrapper {
-            background: rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.25);
             color: #FBBF24;
         }
 
@@ -169,12 +171,53 @@
 
         .btn-portal {
             width: 100%;
-            padding: 14px 24px;
-            font-size: 1.05rem;
+            padding: 14px 22px;
+            font-size: 1.02rem;
             font-weight: 700;
             border-radius: var(--fb-radius-md);
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-portal-voyageur {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(16, 185, 129, 0.6) !important;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+        }
+        .btn-portal-voyageur:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.6);
+        }
+
+        .btn-portal-chauffeur {
+            background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(56, 189, 248, 0.6) !important;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.45);
+        }
+        .btn-portal-chauffeur:hover {
+            background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(2, 132, 199, 0.65);
+        }
+
+        .btn-portal-admin {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(251, 191, 36, 0.6) !important;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
+        }
+        .btn-portal-admin:hover {
+            background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.65);
         }
 
         /* Pills villes du Cameroun */
@@ -228,11 +271,11 @@
                     <span class="d-none d-md-inline-block text-white-50 small">
                         <i class="bi bi-geo-alt-fill text-danger me-1"></i> Cameroun (Yaoundé • Douala • Grand Nord)
                     </span>
-                    <a href="login-chauffeur.html" class="btn btn-sm btn-fb-outline-light d-none d-sm-inline-flex">
-                        <i class="bi bi-person-badge"></i> Chauffeur
+                    <a href="login-chauffeur.html" class="btn btn-sm btn-outline-info text-white fw-bold d-none d-sm-inline-flex px-3" style="border-color: #38BDF8; background: rgba(56, 189, 248, 0.15);">
+                        <i class="bi bi-person-badge me-1"></i> Chauffeur
                     </a>
-                    <a href="login-admin.html" class="btn btn-sm btn-fb-primary">
-                        <i class="bi bi-shield-lock-fill"></i> Administration
+                    <a href="login-admin.html" class="btn btn-sm fw-bold text-white px-3" style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); border: none; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.4);">
+                        <i class="bi bi-shield-lock-fill me-1"></i> Administration
                     </a>
                 </div>
             </div>
@@ -274,7 +317,7 @@
                                             Consultez les départs disponibles, réservez votre siège sans conflit (LWT Paxos) et suivez votre car en temps réel.
                                         </p>
                                     </div>
-                                    <a href="dashboard-voyageur.html" class="btn btn-success btn-portal" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); border: none;">
+                                    <a href="dashboard-voyageur.html" class="btn btn-portal btn-portal-voyageur">
                                         <i class="bi bi-ticket-detailed me-2"></i> Réserver / Suivi Car
                                     </a>
                                 </div>
@@ -290,10 +333,10 @@
                                         <div class="text-uppercase small fw-bold text-info mb-1">Portail Salarié</div>
                                         <h3 class="portal-title">ESPACE CHAUFFEUR</h3>
                                         <p class="portal-desc">
-                                            Consultez en temps réel vos prochains voyages, votre planning hebdomadaire et activez le GPS de votre smartphone.
+                                             Consultez en temps réel vos prochains voyages, votre planning hebdomadaire et activez le GPS de votre smartphone.
                                         </p>
                                     </div>
-                                    <a href="login-chauffeur.html" class="btn btn-fb-primary btn-portal">
+                                    <a href="login-chauffeur.html" class="btn btn-portal btn-portal-chauffeur">
                                         <i class="bi bi-box-arrow-in-right me-2"></i> Connexion Chauffeur
                                     </a>
                                 </div>
@@ -312,7 +355,7 @@
                                             Gérez l'ensemble du parc automobile, les comptes chauffeurs, planifiez les trajets et maîtrisez les plannings sans conflit.
                                         </p>
                                     </div>
-                                    <a href="login-admin.html" class="btn btn-fb-navy btn-portal" style="background: linear-gradient(135deg, #1E40AF 0%, #102A43 100%);">
+                                    <a href="login-admin.html" class="btn btn-portal btn-portal-admin">
                                         <i class="bi bi-shield-lock-fill me-2"></i> Connexion Administrateur
                                     </a>
                                 </div>
