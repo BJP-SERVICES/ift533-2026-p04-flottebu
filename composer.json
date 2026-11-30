@@ -1,0 +1,39 @@
+{
+    "name": "ift533/flottebus-p04",
+    "description": "FlotteBus - Plateforme distribuée de gestion des cars interurbains au Cameroun (UE IFT533 P04)",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Binome P04 - Genie Logiciel",
+            "email": "etudiant@univ-ndere.cm"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "predis/predis": "^2.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "FlotteBus\\": "src/backend/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FlotteBus\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "demo": "bash scripts/demo.sh",
+        "panne": "bash scripts/panne.sh",
+        "bench": "bash scripts/bench.sh"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

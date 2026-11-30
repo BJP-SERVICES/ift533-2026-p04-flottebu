@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Trajets – FlotteBus</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="admin-wrapper">
+        <!-- Menu Latéral -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <a href="../dashboard-admin.html" class="fb-brand fb-brand-light">
+                    <div class="fb-brand-icon">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </div>
+                    <span>Flotte<span class="fb-brand-accent">Bus</span></span>
+                </a>
+            </div>
+
+            <ul class="admin-nav">
+                <li class="admin-nav-item">
+                    <a href="../dashboard-admin.html" class="admin-nav-link">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="carte-gps.html" class="admin-nav-link">
+                        <i class="bi bi-broadcast"></i>
+                        <span>Suivi GPS en direct</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="cars.html" class="admin-nav-link">
+                        <i class="bi bi-bus-front"></i>
+                        <span>Gestion des cars</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="chauffeurs.html" class="admin-nav-link">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Gestion des chauffeurs</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="trajets.html" class="admin-nav-link active">
+                        <i class="bi bi-map-fill"></i>
+                        <span>Gestion des trajets</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="plannings.html" class="admin-nav-link">
+                        <i class="bi bi-calendar3-week-fill"></i>
+                        <span>Emplois du temps</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a href="administrateurs.html" class="admin-nav-link">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Gestion des administrateurs</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-info mb-3">
+                    <div class="admin-user-avatar" id="adminAvatar">AD</div>
+                    <div class="admin-user-meta">
+                        <div class="admin-user-name" id="adminCurrentName">Administrateur</div>
+                        <div class="admin-user-role">Console Admin</div>
+                    </div>
+                </div>
+                <button id="btnLogout" class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Zone Principale -->
+        <main class="admin-main">
+            <!-- Barre supérieure -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn-toggle-sidebar" id="btnToggleSidebar" aria-label="Menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h1 class="h4 fw-bold text-navy mb-0">Gestion des Trajets & Voyages</h1>
+                        <span class="text-muted small">Programmation des lignes interurbaines et détection automatique des conflits</span>
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn btn-fb-primary" onclick="ouvrirModalAjoutTrajet()">
+                        <i class="bi bi-plus-lg"></i> Programmer un voyage
+                    </button>
+                </div>
+            </header>
+
+            <div class="admin-content">
+
+                <!-- Barre d'outils -->
+                <div class="toolbar-card">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6 col-lg-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" id="searchTrajetInput" class="form-control border-start-0 ps-0" placeholder="Rechercher par ville, car, chauffeur, référence...">
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-lg-3">
+                            <select id="filterTrajetStatus" class="form-select">
+                                <option value="tous">Tous les statuts</option>
+                                <option value="programmé">Programmé</option>
+                                <option value="en service">En cours / En route</option>
+                                <option value="terminé">Terminé</option>
+                                <option value="annulé">Annulé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-lg-4 text-md-end text-muted small">
+                            <span class="badge bg-light text-navy border">
+                                <i class="bi bi-shield-check me-1"></i> Anti-conflit actif
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tableau des trajets -->
+                <div class="card-fb p-4">
+                    <div class="table-responsive">
+                        <table class="table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Réf</th>
+                                    <th>Corridor & Tarif</th>
+                                    <th>Date & Heure</th>
+                                    <th>Car Affecté</th>
+                                    <th>Chauffeur Assigné</th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trajetsTbody">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modale Programmer / Modifier un Trajet -->
+    <div class="modal fade" id="modalTrajet" tabindex="-1" aria-labelledby="modalTrajetLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form id="formTrajet">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-navy" id="modalTrajetLabel">
+                            <i class="bi bi-plus-circle-fill text-primary me-2"></i> Programmer un nouveau voyage
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="trajetId">
+
+                        <!-- Villes de départ et d'arrivée (Villes camerounaises) -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="trajetDepart" class="form-label">Ville de départ <span class="text-danger">*</span></label>
+                                <select id="trajetDepart" class="form-select" required>
+                                    <option value="Yaoundé">Yaoundé</option>
+                                    <option value="Douala">Douala</option>
+                                    <option value="Ngaoundéré" selected>Ngaoundéré</option>
+                                    <option value="Garoua">Garoua</option>
+                                    <option value="Maroua">Maroua</option>
+                                    <option value="Bafoussam">Bafoussam</option>
+                                    <option value="Bertoua">Bertoua</option>
+                                    <option value="Bamenda">Bamenda</option>
+                                    <option value="Kribi">Kribi</option>
+                                    <option value="Limbe">Limbe</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="trajetDestination" class="form-label">Destination (Ville d'arrivée) <span class="text-danger">*</span></label>
+                                <select id="trajetDestination" class="form-select" required>
+                                    <option value="Garoua" selected>Garoua</option>
+                                    <option value="Yaoundé">Yaoundé</option>
+                                    <option value="Douala">Douala</option>
+                                    <option value="Ngaoundéré">Ngaoundéré</option>
+                                    <option value="Maroua">Maroua</option>
+                                    <option value="Bafoussam">Bafoussam</option>
+                                    <option value="Bertoua">Bertoua</option>
+                                    <option value="Bamenda">Bamenda</option>
+                                    <option value="Kribi">Kribi</option>
+                                    <option value="Limbe">Limbe</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date et Heure -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="trajetDate" class="form-label">Date du voyage <span class="text-danger">*</span></label>
+                                <input type="date" id="trajetDate" class="form-control" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="trajetHeure" class="form-label">Heure exacte de départ <span class="text-danger">*</span></label>
+                                <input type="time" id="trajetHeure" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <!-- Affectation Véhicule & Chauffeur -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="trajetCar" class="form-label">Car à affecter <span class="text-danger">*</span></label>
+                                <select id="trajetCar" class="form-select" required>
+                                    <!-- Rempli dynamiquement -->
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="trajetChauffeur" class="form-label">Chauffeur responsable <span class="text-danger">*</span></label>
+                                <select id="trajetChauffeur" class="form-select" required>
+                                    <!-- Rempli dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Prix et Statut -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="trajetPrix" class="form-label">Prix du billet par passager (FCFA)</label>
+                                <input type="number" id="trajetPrix" class="form-control" placeholder="Ex: 6000" min="1000" step="500">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="trajetStatut" class="form-label">Statut du voyage <span class="text-danger">*</span></label>
+                                <select id="trajetStatut" class="form-select" required>
+                                    <option value="programmé">Programmé</option>
+                                    <option value="en service">En service / En route</option>
+                                    <option value="terminé">Terminé</option>
+                                    <option value="annulé">Annulé</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="trajetObs" class="form-label">Consignes de route & Observations</label>
+                            <textarea id="trajetObs" class="form-control" rows="2" placeholder="Consignes particulières pour le chauffeur ou la billetterie..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info border small mb-0">
+                            <i class="bi bi-info-circle-fill me-1"></i>
+                            <strong>Détection des conflits :</strong> Le système vérifie automatiquement qu'aucun autre voyage n'est affecté au même car ou au même chauffeur au même horaire de départ.
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-fb-primary">
+                            <i class="bi bi-check-lg"></i> Enregistrer le voyage
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Confirmation Suppression -->
+    <div class="modal fade" id="modalConfirmDelete" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center p-3">
+                <div class="modal-body">
+                    <div class="text-danger mb-3">
+                        <i class="bi bi-exclamation-triangle fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Supprimer ce voyage ?</h5>
+                    <p class="text-muted small mb-0">
+                        Cette opération supprimera définitivement le voyage de la grille de transport.
+                    </p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center gap-2 pt-0">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="btnConfirmDeleteTrajet" class="btn btn-sm btn-danger">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/trajets.js"></script>
+</body>
+</html>

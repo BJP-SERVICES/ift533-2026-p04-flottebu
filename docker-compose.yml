@@ -1,0 +1,152 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flottebus_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - CASSANDRA_HOSTS=cassandra-1,cassandra-2,cassandra-3
+      - CASSANDRA_PORT=9042
+      - CASSANDRA_KEYSPACE=flottebus_ks
+      - CASSANDRA_USER=${CASSANDRA_USER:-flottebus_admin}
+      - CASSANDRA_PASSWORD=${CASSANDRA_PASSWORD:-flottebus_pass_2026}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-flottebus_redis_2026}
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      cassandra-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - flottebus_net
+
+  cassandra-1:
+    image: cassandra:5.0
+    container_name: flottebus_cassandra_1
+    restart: unless-stopped
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=FlotteBusCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - cassandra1_data:/var/lib/cassandra
+    networks:
+      - flottebus_net
+
+  cassandra-2:
+    image: cassandra:5.0
+    container_name: flottebus_cassandra_2
+    restart: unless-stopped
+    environment:
+      - CASSANDRA_CLUSTER_NAME=FlotteBusCluster
+      - CASSANDRA_SEEDS=cassandra-1
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+    depends_on:
+      cassandra-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - cassandra2_data:/var/lib/cassandra
+    networks:
+      - flottebus_net
+
+  cassandra-3:
+    image: cassandra:5.0
+    container_name: flottebus_cassandra_3
+    restart: unless-stopped
+    environment:
+      - CASSANDRA_CLUSTER_NAME=FlotteBusCluster
+      - CASSANDRA_SEEDS=cassandra-1
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+    depends_on:
+      cassandra-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - cassandra3_data:/var/lib/cassandra
+    networks:
+      - flottebus_net
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: flottebus_redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-flottebus_redis_2026}", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-flottebus_redis_2026}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    networks:
+      - flottebus_net
+
+  simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flottebus_simulator
+    restart: unless-stopped
+    environment:
+      - CASSANDRA_HOSTS=cassandra-1,cassandra-2,cassandra-3
+      - CASSANDRA_PORT=9042
+      - CASSANDRA_KEYSPACE=flottebus_ks
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-flottebus_redis_2026}
+      - GPS_SIMULATOR_INTERVAL_SEC=10
+      - GPS_SIMULATOR_CARS_COUNT=200
+    depends_on:
+      app:
+        condition: service_started
+    volumes:
+      - .:/var/www/html
+    entrypoint: ["php", "data/simulateur.php"]
+    networks:
+      - flottebus_net
+
+networks:
+  flottebus_net:
+    driver: bridge
+
+volumes:
+  cassandra1_data:
+  cassandra2_data:
+  cassandra3_data:
+  redis_data:

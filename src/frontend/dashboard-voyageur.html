@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Voyageur – FlotteBus Cameroun</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .voyageur-navbar {
+            background-color: var(--fb-navy);
+            padding: 16px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 340px;
+            margin: 0 auto;
+            background: #F8FAFC;
+            padding: 20px;
+            border-radius: var(--fb-radius-lg);
+            border: 2px solid var(--fb-border);
+        }
+        .seat-btn {
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--fb-border);
+        }
+        .seat-libre {
+            background-color: #ECFDF5;
+            color: #065F46;
+            border-color: #A7F3D0;
+        }
+        .seat-libre:hover {
+            background-color: #10B981;
+            color: white;
+            transform: scale(1.06);
+        }
+        .seat-occupe {
+            background-color: #F1F5F9;
+            color: #94A3B8;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            border-color: #E2E8F0;
+        }
+        .seat-selected {
+            background-color: #1976D2 !important;
+            color: white !important;
+            box-shadow: 0 0 10px rgba(25, 118, 210, 0.5);
+            transform: scale(1.08);
+        }
+        .seat-aisle {
+            grid-column: span 1;
+        }
+        .map-voyageur-wrapper {
+            height: 320px;
+            border-radius: var(--fb-radius-md);
+            border: 1px solid var(--fb-border);
+        }
+    </style>
+</head>
+<body style="background-color: var(--fb-bg-gray);">
+
+    <!-- Navbar Voyageur -->
+    <nav class="voyageur-navbar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="index.html" class="fb-brand fb-brand-light">
+                <div class="fb-brand-icon">
+                    <i class="bi bi-bus-front-fill"></i>
+                </div>
+                <span>Flotte<span class="fb-brand-accent">Bus</span></span>
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white-50 small d-none d-md-inline">
+                    <i class="bi bi-shield-check text-success me-1"></i> Espace Billetterie & Suivi Voyageur
+                </span>
+                <a href="index.html" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-house me-1"></i> Accueil
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteneur Principal -->
+    <main class="container py-4">
+
+        <!-- Bannière d'accueil Voyageur -->
+        <div class="card-fb p-4 mb-4" style="background: linear-gradient(135deg, #102A43 0%, #1565C0 100%); color: white;">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-white bg-opacity-20 text-white mb-2 px-3 py-1">
+                        <i class="bi bi-ticket-perforated me-1"></i> Réseau Interurbain National Cameroun
+                    </span>
+                    <h1 class="h2 fw-bold text-white mb-2">Réservez votre car & Suivez votre trajet en direct</h1>
+                    <p class="text-white-50 mb-0">
+                        Choisissez votre ville, sélectionnez votre siège sans conflit et suivez l'avancement de votre car en temps réel.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <button class="btn btn-light text-navy fw-bold" onclick="document.getElementById('sectionRechercheRef').scrollIntoView({behavior: 'smooth'})">
+                        <i class="bi bi-search me-1"></i> Retrouver un billet
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. MOTEUR DE RECHERCHE DE DÉPARTS -->
+        <div class="card-fb p-4 mb-4">
+            <h2 class="h5 fw-bold text-navy mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-search text-primary"></i> 1. Rechercher un voyage interurbain
+            </h2>
+            <form id="formSearchDepart" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Ville de départ</label>
+                    <select id="searchDepart" class="form-select" required>
+                        <option value="">-- Toutes les villes --</option>
+                        <option value="Yaoundé">Yaoundé</option>
+                        <option value="Douala">Douala</option>
+                        <option value="Ngaoundéré" selected>Ngaoundéré</option>
+                        <option value="Garoua">Garoua</option>
+                        <option value="Maroua">Maroua</option>
+                        <option value="Bafoussam">Bafoussam</option>
+                        <option value="Bertoua">Bertoua</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Ville d'arrivée</label>
+                    <select id="searchDestination" class="form-select">
+                        <option value="">-- Toutes les destinations --</option>
+                        <option value="Garoua" selected>Garoua</option>
+                        <option value="Yaoundé">Yaoundé</option>
+                        <option value="Douala">Douala</option>
+                        <option value="Ngaoundéré">Ngaoundéré</option>
+                        <option value="Maroua">Maroua</option>
+                        <option value="Bafoussam">Bafoussam</option>
+                        <option value="Bertoua">Bertoua</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-fb-primary w-100">
+                        <i class="bi bi-filter"></i> Trouver les départs disponibles
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. RÉSULTATS DES DÉPARTS DISPONIBLES -->
+        <div class="card-fb p-4 mb-4">
+            <h2 class="h5 fw-bold text-navy mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-check text-primary"></i> 2. Départs programmés disponibles
+            </h2>
+            <div id="departsList" class="row g-3">
+                <!-- Rempli dynamiquement -->
+            </div>
+        </div>
+
+        <!-- 3. SÉLECTION DE SIÈGE & RÉSERVATION ATOMIQUE CASSANDRA -->
+        <div id="sectionReservation" class="card-fb p-4 mb-4" style="display: none;">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <div>
+                    <h2 class="h5 fw-bold text-navy mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-grid-3x3-gap-fill text-primary"></i> 3. Choisissez votre siège dans le car
+                    </h2>
+                    <small class="text-muted" id="selectedDepartInfo">Départ sélectionné</small>
+                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">
+                    <i class="bi bi-shield-lock me-1"></i> Réservation Atomique Paxos (LWT)
+                </span>
+            </div>
+
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-6 text-center">
+                    <div class="d-flex justify-content-center gap-3 mb-3 small">
+                        <span><span class="badge bg-success me-1">&nbsp;</span> Siège libre</span>
+                        <span><span class="badge bg-secondary me-1">&nbsp;</span> Occupé</span>
+                        <span><span class="badge bg-primary me-1">&nbsp;</span> Votre sélection</span>
+                    </div>
+
+                    <!-- Grille du Car -->
+                    <div class="seat-grid" id="seatMap">
+                        <!-- Rempli dynamiquement -->
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="p-4 bg-light rounded border">
+                        <h5 class="fw-bold text-navy mb-3">Finaliser la réservation</h5>
+                        <form id="formBookSeat">
+                            <input type="hidden" id="bookDepartId">
+                            <input type="hidden" id="bookSeatNum">
+
+                            <div class="mb-3">
+                                <label class="form-label">Numéro de siège sélectionné</label>
+                                <div class="fw-bold text-primary fs-4" id="displaySeatNum">Aucun siège choisi</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bookNom" class="form-label">Nom complet du passager <span class="text-danger">*</span></label>
+                                <input type="text" id="bookNom" class="form-control" placeholder="Ex: Paul Biya" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bookPhone" class="form-label">Numéro de téléphone <span class="text-danger">*</span></label>
+                                <input type="tel" id="bookPhone" class="form-control" placeholder="Ex: +237 677 00 00 00" required>
+                            </div>
+
+                            <!-- Alerte d'erreur de concurrence HTTP 409 -->
+                            <div id="alertConflictSeat" class="alert alert-danger" style="display: none;">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <span id="alertConflictMsg">Ce siège a été réservé simultanément par un autre voyageur.</span>
+                            </div>
+
+                            <button type="submit" id="btnConfirmReservation" class="btn btn-fb-primary w-100" disabled>
+                                <i class="bi bi-check-circle-fill me-1"></i> Confirmer ma réservation
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. CONFIRMATION DE RÉSERVATION & SUIVI CAR EN DIRECT -->
+        <div id="sectionConfirmation" class="card-fb p-4 mb-4" style="display: none; border-left: 6px solid #10B981;">
+            <div class="d-flex align-items-center gap-2 text-success mb-2">
+                <i class="bi bi-check-circle-fill fs-3"></i>
+                <h3 class="h4 fw-bold mb-0">Réservation Confirmée avec Succès !</h3>
+            </div>
+            <p class="text-muted">Conservez précieusement votre code de réservation pour accéder au car et suivre sa position :</p>
+
+            <div class="p-3 bg-light rounded border d-inline-block mb-3">
+                <span class="small text-muted text-uppercase fw-bold d-block">Référence Sécurisée</span>
+                <span class="fs-3 fw-bold text-navy font-monospace" id="confirmedRef">FB-00000000</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-white border rounded">
+                        <span class="small text-muted d-block">Siège Réservé</span>
+                        <strong class="text-primary fs-5" id="confirmedSeat">N° 0</strong>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-white border rounded">
+                        <span class="small text-muted d-block">Estimation Temps d'Arrivée (ETA)</span>
+                        <strong class="text-success fs-5" id="confirmedEta">~ Calcul en cours...</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte de suivi du car pour le voyageur -->
+            <div class="mt-4">
+                <h5 class="fw-bold text-navy mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Suivi en direct du car affecté</h5>
+                <div id="mapVoyageurTracking" class="map-voyageur-wrapper"></div>
+            </div>
+        </div>
+
+        <!-- RETROUVER UNE RÉSERVATION EXISTANTE -->
+        <div id="sectionRechercheRef" class="card-fb p-4">
+            <h2 class="h5 fw-bold text-navy mb-2 d-flex align-items-center gap-2">
+                <i class="bi bi-ticket-detailed text-primary"></i> Retrouver un billet déjà réservé
+            </h2>
+            <p class="text-muted small">Saisissez votre référence de réservation (ex: FB-A1B2C3D4) :</p>
+            <div class="input-group" style="max-width: 480px;">
+                <input type="text" id="inputSearchRef" class="form-control font-monospace text-uppercase" placeholder="Ex: FB-1A2B3C4D">
+                <button class="btn btn-fb-primary" id="btnSearchRef">
+                    <i class="bi bi-search"></i> Vérifier
+                </button>
+            </div>
+            <div id="resultSearchRef" class="mt-3" style="display: none;"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 border-top bg-white mt-auto text-muted small">
+        <div class="container">
+            © 2026 FlotteBus — Système Distribué NoSQL (UE IFT533 P04)
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let selectedDepartId = null;
+        let selectedSeat = null;
+        let mapVoyageur = null;
+        let markerCarVoyageur = null;
+
+        // Charger les départs disponibles
+        async function loadDeparts() {
+            const vDepart = document.getElementById('searchDepart').value;
+            const vDest = document.getElementById('searchDestination').value;
+            const container = document.getElementById('departsList');
+            container.innerHTML = '<div class="col-12 text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>';
+
+            const res = await Api.getDeparts(vDepart);
+            let trajets = res.data || [];
+
+            if (vDest) {
+                trajets = trajets.filter(t => t.destination.toLowerCase() === vDest.toLowerCase());
+            }
+
+            container.innerHTML = '';
+            if (trajets.length === 0) {
+                container.innerHTML = '<div class="col-12 text-muted text-center py-4">Aucun départ correspondant trouvé pour cette recherche.</div>';
+                return;
+            }
+
+            trajets.forEach(t => {
+                const siegesDispos = (t.sieges_total || 30) - (t.sieges_reserves || 0);
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4';
+                col.innerHTML = `
+                    <div class="p-3 bg-white border rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-light text-navy border fw-bold">${t.id}</span>
+                                <span class="badge bg-primary-subtle text-primary fw-bold">${t.prix ? t.prix.toLocaleString('fr-FR') + ' FCFA' : '6 500 FCFA'}</span>
+                            </div>
+                            <h5 class="fw-bold text-navy mb-1">${t.villeDepart} → ${t.destination}</h5>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-clock me-1"></i> Départ : <strong>${t.heure}</strong> le ${t.date}
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-bus-front me-1"></i> Car : ${t.carNom} (${t.carImmat})
+                            </div>
+                            <div class="mb-3">
+                                <span class="badge ${siegesDispos > 5 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} border">
+                                    <i class="bi bi-people-fill me-1"></i> ${siegesDispos} places libres sur ${t.sieges_total || 30}
+                                </span>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-fb-primary w-100" onclick="selectionnerDepart('${t.id}', '${t.villeDepart}', '${t.destination}', '${t.heure}', '${t.carId}')">
+                            <i class="bi bi-check2-circle me-1"></i> Choisir mon siège
+                        </button>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        // Sélection d'un départ et chargement du plan des sièges (Q4)
+        window.selectionnerDepart = async function(departId, vDep, vDest, heure, carId) {
+            selectedDepartId = departId;
+            selectedSeat = null;
+
+            document.getElementById('sectionReservation').style.display = 'block';
+            document.getElementById('sectionReservation').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('selectedDepartInfo').textContent = `${vDep} → ${vDest} à ${heure} (Réf: ${departId})`;
+            document.getElementById('bookDepartId').value = departId;
+            document.getElementById('displaySeatNum').textContent = 'Sélectionnez un siège vert ci-contre';
+            document.getElementById('btnConfirmReservation').disabled = true;
+
+            const seatMap = document.getElementById('seatMap');
+            seatMap.innerHTML = '<div class="spinner-border text-primary my-4" role="status"></div>';
+
+            const res = await Api.getSieges(departId);
+            const sieges = res.data?.sieges || [];
+
+            seatMap.innerHTML = '';
+            sieges.forEach(s => {
+                const btn = document.createElement('div');
+                btn.className = `seat-btn ${s.statut === 'libre' ? 'seat-libre' : 'seat-occupe'}`;
+                btn.textContent = s.numero;
+                if (s.statut === 'libre') {
+                    btn.onclick = () => {
+                        document.querySelectorAll('.seat-btn').forEach(b => b.classList.remove('seat-selected'));
+                        btn.classList.add('seat-selected');
+                        selectedSeat = s.numero;
+                        document.getElementById('bookSeatNum').value = s.numero;
+                        document.getElementById('displaySeatNum').innerHTML = `Siège N° <span class="badge bg-primary fs-5">${s.numero}</span>`;
+                        document.getElementById('btnConfirmReservation').disabled = false;
+                        document.getElementById('alertConflictSeat').style.display = 'none';
+                    };
+                }
+                seatMap.appendChild(btn);
+            });
+        };
+
+        // Soumission de réservation avec LWT (F4 / E5)
+        document.getElementById('formBookSeat').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedSeat || !selectedDepartId) return;
+
+            const btn = document.getElementById('btnConfirmReservation');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Réservation atomique en cours...';
+
+            const nom = document.getElementById('bookNom').value.trim();
+            const phone = document.getElementById('bookPhone').value.trim();
+
+            const res = await Api.reserverSiege({
+                depart_id: selectedDepartId,
+                siege: selectedSeat,
+                nom_voyageur: nom,
+                telephone: phone
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Confirmer ma réservation';
+
+            if (!res.success) {
+                // Alerte de conflit HTTP 409
+                document.getElementById('alertConflictMsg').textContent = res.error || "Ce siège a déjà été réservé.";
+                document.getElementById('alertConflictSeat').style.display = 'block';
+                // Recharger les sièges
+                selectionnerDepart(selectedDepartId, '', '', '', '');
+                return;
+            }
+
+            // Succès de la réservation
+            const data = res.data;
+            document.getElementById('sectionReservation').style.display = 'none';
+            document.getElementById('sectionConfirmation').style.display = 'block';
+            document.getElementById('sectionConfirmation').scrollIntoView({ behavior: 'smooth' });
+
+            document.getElementById('confirmedRef').textContent = data.code_reference;
+            document.getElementById('confirmedSeat').textContent = `N° ${data.siege} (${nom})`;
+
+            // Initialiser le suivi GPS du car
+            initVoyageurTracking(selectedDepartId);
+        });
+
+        // Initialiser la carte de suivi voyageur
+        function initVoyageurTracking(departId) {
+            const mapContainer = document.getElementById('mapVoyageurTracking');
+            if (!mapVoyageur) {
+                mapVoyageur = L.map(mapContainer).setView([7.3167, 13.5833], 7);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors | FlotteBus Tracking'
+                }).addTo(mapVoyageur);
+            }
+
+            // Marqueur du car en transit
+            const carIcon = L.divIcon({
+                html: '<div style="background:#1976D2; color:white; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 0 10px rgba(0,0,0,0.4);"><i class="bi bi-bus-front-fill fs-6"></i></div>',
+                className: 'voyageur-bus-marker',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+
+            if (markerCarVoyageur) mapVoyageur.removeLayer(markerCarVoyageur);
+            markerCarVoyageur = L.marker([7.8500, 13.5200], { icon: carIcon }).addTo(mapVoyageur);
+            markerCarVoyageur.bindPopup("<strong>Votre Car en transit</strong><br>Vitesse : 68 km/h<br>Falaise de Mbé").openPopup();
+
+            document.getElementById('confirmedEta').textContent = "~ 2h 45min restantes (Arrivée estimée : 11h30)";
+        }
+
+        // Retrouver un billet existant
+        document.getElementById('btnSearchRef').addEventListener('click', async () => {
+            const ref = document.getElementById('inputSearchRef').value.trim();
+            const resBox = document.getElementById('resultSearchRef');
+            if (!ref) return;
+
+            resBox.style.display = 'block';
+            resBox.innerHTML = '<div class="spinner-border spinner-border-sm text-primary"></div> Recherche...';
+
+            const res = await Api.getReservation(ref);
+            if (!res.success) {
+                resBox.innerHTML = '<div class="alert alert-danger py-2">Aucune réservation trouvée pour cette référence.</div>';
+                return;
+            }
+
+            const r = res.data.reservation;
+            const t = res.data.trajet;
+            resBox.innerHTML = `
+                <div class="alert alert-success">
+                    <div class="fw-bold mb-1"><i class="bi bi-check-circle me-1"></i> Billet Valide : ${r.voyageur_id || ref}</div>
+                    <div><strong>Passager :</strong> ${r.nom_voyageur || 'N/A'} - <strong>Siège :</strong> N° ${r.siege}</div>
+                    <div><strong>Trajet :</strong> ${t ? t.ville_depart + ' ➔ ' + t.destination : r.depart_id} (${t ? t.heure_depart : ''})</div>
+                    <div><strong>Statut :</strong> <span class="badge bg-success">${r.statut}</span></div>
+                </div>
+            `;
+        });
+
+        document.getElementById('formSearchDepart').addEventListener('submit', (e) => {
+            e.preventDefault();
+            loadDeparts();
+        });
+
+        // Chargement initial
+        loadDeparts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Dépendances Composer
+/vendor/
+composer.lock
+
+# Environnement et Secrets
+.env
+.env.local
+
+# Données volumineuses (ne pas versionner les 5M de positions brutes)
+results/generated_data/
+*.dump
+*.tar.gz
+data/generated/
+
+# Logs et runtime
+*.log
+docker-volumes/
+var/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

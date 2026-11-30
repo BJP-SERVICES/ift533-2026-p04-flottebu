@@ -1,0 +1,80 @@
+{
+  "axes": [
+    {
+      "id": "AXE-01",
+      "nom": "Ngaoundéré - Garoua",
+      "distance_km": 280,
+      "waypoints": [
+        {"lat": 7.3167, "lng": 13.5833, "nom": "Gare Routière Ngaoundéré"},
+        {"lat": 7.5500, "lng": 13.5500, "nom": "Péage de Dang"},
+        {"lat": 7.8500, "lng": 13.5200, "nom": "Falaise de Mbé (Sommet)"},
+        {"lat": 8.0500, "lng": 13.5000, "nom": "Falaise de Mbé (Descente)"},
+        {"lat": 8.4000, "lng": 13.5500, "nom": "Gouna"},
+        {"lat": 8.8500, "lng": 13.4800, "nom": "Péage de Ngong"},
+        {"lat": 9.3000, "lng": 13.4000, "nom": "Gare Routière de Garoua"}
+      ]
+    },
+    {
+      "id": "AXE-02",
+      "nom": "Garoua - Maroua",
+      "distance_km": 208,
+      "waypoints": [
+        {"lat": 9.3000, "lng": 13.4000, "nom": "Gare de Garoua"},
+        {"lat": 9.6000, "lng": 13.7000, "nom": "Pitoa"},
+        {"lat": 9.9500, "lng": 13.9000, "nom": "Figuil"},
+        {"lat": 10.1500, "lng": 14.0500, "nom": "Guider"},
+        {"lat": 10.4000, "lng": 14.2000, "nom": "Salak"},
+        {"lat": 10.5956, "lng": 14.3247, "nom": "Gare Routière de Maroua"}
+      ]
+    },
+    {
+      "id": "AXE-03",
+      "nom": "Yaoundé - Douala",
+      "distance_km": 240,
+      "waypoints": [
+        {"lat": 3.8480, "lng": 11.5021, "nom": "Gare Routière Yaoundé"},
+        {"lat": 3.7500, "lng": 11.1000, "nom": "Mbankolo - Sortie Ouest"},
+        {"lat": 3.6800, "lng": 10.7500, "nom": "Boumnyebel"},
+        {"lat": 3.8000, "lng": 10.1300, "nom": "Édéa (Pont sur la Sanaga)"},
+        {"lat": 4.0511, "lng": 9.7679, "nom": "Gare Routière Douala (Bessengue)"}
+      ]
+    },
+    {
+      "id": "AXE-04",
+      "nom": "Douala - Bafoussam",
+      "distance_km": 215,
+      "waypoints": [
+        {"lat": 4.0511, "lng": 9.7679, "nom": "Gare de Douala"},
+        {"lat": 4.4000, "lng": 9.7500, "nom": "Mbanga"},
+        {"lat": 4.7000, "lng": 9.8000, "nom": "Loum"},
+        {"lat": 4.9500, "lng": 9.9500, "nom": "Nkongsamba"},
+        {"lat": 5.2500, "lng": 10.0500, "nom": "Bafang"},
+        {"lat": 5.4778, "lng": 10.4176, "nom": "Gare Routière de Bafoussam"}
+      ]
+    },
+    {
+      "id": "AXE-05",
+      "nom": "Yaoundé - Bertoua",
+      "distance_km": 345,
+      "waypoints": [
+        {"lat": 3.8480, "lng": 11.5021, "nom": "Yaoundé Poste Centrale"},
+        {"lat": 4.0500, "lng": 11.8500, "nom": "Obala"},
+        {"lat": 4.3500, "lng": 12.3500, "nom": "Nanga-Eboko"},
+        {"lat": 4.5000, "lng": 13.0000, "nom": "Belabo"},
+        {"lat": 4.5773, "lng": 13.6847, "nom": "Gare de Bertoua"}
+      ]
+    },
+    {
+      "id": "AXE-06",
+      "nom": "Ngaoundéré - Yaoundé",
+      "distance_km": 850,
+      "waypoints": [
+        {"lat": 7.3167, "lng": 13.5833, "nom": "Ngaoundéré"},
+        {"lat": 6.5000, "lng": 14.3000, "nom": "Meiganga"},
+        {"lat": 5.7500, "lng": 13.3000, "nom": "Tibati"},
+        {"lat": 5.1000, "lng": 12.0000, "nom": "Bafia"},
+        {"lat": 3.8480, "lng": 11.5021, "nom": "Yaoundé"}
+      ]
+    }
+  ]
+}

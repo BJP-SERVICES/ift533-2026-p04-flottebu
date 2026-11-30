@@ -1,76 +1,65 @@
-# FlotteBus – Plateforme de Gestion des Cars Interurbains (Cameroun)
-
-Bienvenue sur le projet **FlotteBus**, une application web moderne, professionnelle et intuitive dédiée à la régulation et à la gestion du transport interurbain au Cameroun (Yaoundé, Douala, Ngaoundéré, Garoua, Maroua, Bafoussam, Bertoua, etc.).
-
----
-
-## 🚌 Caractéristiques du Projet
-
-- **Architecture 100% Frontend** : Aucune dépendance backend, aucun serveur, aucune API externe, aucune base de données SQL/NoSQL requise.
-- **Technologies** : HTML5, CSS3 personnalisé, Bootstrap 5 (CDN), Bootstrap Icons, JavaScript Vanilla (ES6+).
-- **Persistance des Données** : `LocalStorage` pour la simulation complète de la flotte, des chauffeurs, des trajets et des administrateurs.
-- **Gestion des Sessions** : `SessionStorage` pour l'authentification et le contrôle d'accès basé sur les rôles (`admin` et `chauffeur`).
-- **Détection des Conflits** : Algorithme intelligent empêchant d'affecter un car ou un chauffeur à deux voyages ayant le même horaire de départ.
-- **Synchronisation en Temps Réel** : Toute modification effectuée par un administrateur sur un voyage ou un planning est instantanément reflétée dans l'espace du chauffeur concerné.
+# FlotteBus – Plateforme Distribuée de Gestion des Cars Interurbains (Cameroun)
+**Projet Académique P04 — UE IFT533 : Bases de Données Non Structurées (NoSQL)**  
+*Licence 3 Génie Logiciel — Institut Universitaire de Technologie (IUT), Université de Ngaoundéré*  
+*Binôme P04 — Année Académique 2025/2026*
 
 ---
 
-## 📂 Structure des Fichiers
+## 🚌 Présentation Générale
 
-```text
-FlotteBus/
-│
-├── index.html                   # Page d'accueil moderne avec hero image et dégradé bleu foncé
-├── login-chauffeur.html         # Connexion chauffeur (sans création de compte publique)
-├── login-admin.html             # Connexion administrateur
-├── dashboard-chauffeur.html     # Espace chauffeur (consultation planning et prochain départ)
-├── dashboard-admin.html         # Tableau de bord principal administrateur (statistiques & synthèses)
-├── README.md                    # Documentation complète
-│
-├── admin/                       # Module de gestion d'administration
-│   ├── carte-gps.html           # Supervision GPS en direct de la flotte (Carte Leaflet & Signaux mobiles)
-│   ├── cars.html                # Gestion du parc de véhicules (CRUD, recherche, filtres)
-│   ├── chauffeurs.html          # Gestion des chauffeurs (comptes, matricules, permis)
-│   ├── trajets.html             # Programmation des voyages interurbains
-│   ├── plannings.html           # Emplois du temps hebdomadaires & affectations
-│   └── administrateurs.html     # Gestion des accès administrateurs (protection dernier actif)
-│
-├── css/
-│   ├── style.css                # Charte graphique, variables CSS, typographie et composants
-│   ├── auth.css                 # Design des pages de connexion et cartes d'authentification
-│   └── dashboard.css            # Layouts sidebar, cartes statistiques et feuille de route
-│
-├── js/
-│   ├── data.js                  # Données initiales et gestionnaire LocalStorage (CRUD & Conflits & GPS)
-│   ├── auth.js                  # Gestion des sessions, contrôle d'accès et notifications toast
-│   ├── chauffeur.js             # Logique dynamique du dashboard chauffeur & Guidage GPS
-│   ├── carte-gps.js             # Carte interactive de supervision de la flotte (Leaflet)
-│   ├── admin.js                 # Statistiques et synthèses de la console admin
-│   ├── cars.js                  # Logique de gestion des véhicules
-│   ├── chauffeurs.js            # Logique de gestion des chauffeurs
-│   ├── trajets.js               # Logique de programmation des voyages
-│   ├── plannings.js             # Affectation hebdomadaire et vérification anti-conflit
-│   └── administrateurs.js      # Gestion des comptes administrateurs
-│
-└── assets/
-    └── images/
-        └── logo.svg             # Logo vectoriel officiel FlotteBus
+**FlotteBus** est une plateforme Full Stack distribuée, résiliente et hautement performante dédiée à la régulation, à la billetterie et à la géolocalisation en temps réel des cars interurbains au Cameroun. Elle dessert les principaux axes nationaux :
+* **Ngaoundéré ➔ Garoua** (Falaise de Mbé)
+* **Garoua ➔ Maroua** (Grand Nord)
+* **Ngaoundéré ➔ Yaoundé** (Corridor Adamaoua - Centre)
+* **Yaoundé ➔ Douala** (Axe Lourd National 3)
+* **Yaoundé ➔ Bertoua** (Axe Est National 1)
+* **Douala ➔ Bafoussam** (Axe Ouest National 5)
+
+---
+
+## 🏗️ Architecture Technique & Technologies
+
+- **Frontend :** HTML5, CSS3, JavaScript Vanilla, Bootstrap 5, Leaflet.js & OpenStreetMap.
+- **Backend :** PHP 8.2 natif en architecture MVC (Routeur, Contrôleurs, Services, Middlewares).
+- **API :** RESTful normalisée avec réponses JSON et codes HTTP standards (200, 201, 400, 401, 403, 404, 409, 422).
+- **Base Principale (NoSQL) :** **Apache Cassandra 5.0** configuré en cluster distribué de 3 nœuds avec facteur de réplication $RF = 3$ (`NetworkTopologyStrategy`).
+- **Base Secondaire (In-Memory & Géo) :** **Redis 7.4** (`GEOADD`, `GEOPOS`, `GEOSEARCH`, gestion des sessions et cache).
+- **Déploiement :** Docker Compose avec isolation réseau et volumes persistants.
+- **Simulateur GPS :** Service autonome gérant 200 véhicules fictifs avec émission toutes les 10 secondes.
+
+---
+
+## 🚀 Démarrage Rapide en 5 Commandes (Exigence E12)
+
+Le projet est reproductible en 5 commandes maximum sur toute machine disposant de Git et Docker :
+
+```bash
+git clone <URL_DU_DEPOT_GITHUB>
+cd ift533-2026-p04-flottebus
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app bash scripts/demo.sh
 ```
 
+Une fois démarré, accédez à l'application dans votre navigateur :
+- **Page d'Accueil :** `http://localhost:8080/`
+- **Espace Voyageur (Billetterie & Suivi) :** `http://localhost:8080/dashboard-voyageur.html`
+- **Espace Chauffeur :** `http://localhost:8080/login-chauffeur.html`
+- **Espace Administrateur :** `http://localhost:8080/login-admin.html`
+- **Supervision GPS en Direct :** `http://localhost:8080/admin/carte-gps.html`
+
 ---
 
-## 🔑 Identifiants de Démonstration
+## 🔑 Identifiants des Comptes de Démonstration
 
-Des boutons de remplissage rapide en 1 clic sont disponibles directement sur les pages de connexion.
-
-### Espace Administrateur (`login-admin.html`)
-| Rôle | Identifiant | Mot de passe | Nom complet |
+### 1. Espace Administrateur (`login-admin.html`)
+| Identifiant | Mot de passe | Titulaire | Rôle |
 |---|---|---|---|
-| Super Administrateur | `admin` | `admin123` | Armel Kamga |
-| Régulatrice | `marthe` | `admin123` | Marthe Ngo Biboum |
+| `admin` | `admin123` | Armel Kamga | Super Administrateur |
+| `marthe` | `admin123` | Marthe Ngo Biboum | Régulatrice de Flotte |
 
-### Espace Chauffeur (`login-chauffeur.html`)
-| Matricule | Identifiant alternatif | Mot de passe | Chauffeur & Ville de base |
+### 2. Espace Chauffeur (`login-chauffeur.html`)
+| Matricule | Identifiant | Mot de passe | Chauffeur & Ville de Base |
 |---|---|---|---|
 | `CH-2026-01` | `atchounkeu` | `chauf123` | Alain Tchounkeu (*Ngaoundéré*) |
 | `CH-2026-02` | `dmballa` | `chauf123` | Dieudonné Mballa (*Yaoundé*) |
@@ -79,25 +68,87 @@ Des boutons de remplissage rapide en 1 clic sont disponibles directement sur les
 
 ---
 
-## 🧪 Scénarios de Test et Démonstration
+## 📋 Couverture des 8 Requêtes Métier (Q1 à Q8)
 
-1. **Connexion Administrateur** :
-   - Rendez-vous sur `index.html` puis cliquez sur « Connexion Administrateur ».
-   - Utilisez le compte `admin` / `admin123`.
-2. **Création d'un Chauffeur** :
-   - Allez dans « Gestion des chauffeurs », cliquez sur « Nouveau chauffeur ».
-   - Saisissez un nouveau chauffeur (ex: *Paul Biya*, Matricule `CH-2026-06`, mot de passe `chauf123`).
-3. **Connexion du nouveau Chauffeur** :
-   - Déconnectez-vous et rendez-vous sur `login-chauffeur.html`.
-   - Connectez-vous avec `CH-2026-06` / `chauf123`. Le tableau de bord s'ouvre à son nom !
-4. **Ajout d'un Car** :
-   - Reconnectez-vous en admin, allez dans « Gestion des cars », ajoutez un nouveau bus (ex: `LT-777-AA`, *Toyota Coaster VIP*, 30 places).
-5. **Programmation & Affectation d'un Trajet** :
-   - Allez dans « Emplois du temps » ou « Gestion des trajets ».
-   - Affectez un voyage à votre nouveau chauffeur avec le nouveau car.
-6. **Vérification de l'anti-conflit** :
-   - Tentez d'affecter le même car ou le même chauffeur à la même date et à la même heure : une alerte rouge claire empêchera l'enregistrement !
-7. **Consultation Chauffeur** :
-   - Connectez-vous avec le compte du chauffeur : le voyage apparaît immédiatement dans son prochain départ et sur sa grille de la semaine.
-8. **Modification d'horaire** :
-   - Modifiez l'heure depuis l'espace admin : elle est instantanément actualisée côté chauffeur.
+1. **Q1 : Historique du trajet d'un car par journée** : `GET /api/gps/cars/{id}/historique?jour=YYYY-MM-DD` $\rightarrow$ Stocké dans Cassandra `positions_par_car_jour`.
+2. **Q2 : Dernière position GPS d'un car** : `GET /api/gps/cars/{id}` $\rightarrow$ Extrait de Redis `car:{id}:position`.
+3. **Q3 : Cars situés à moins de 20 km d'une gare** : `GET /api/gps/proximite?lat=...&lon=...&rayon=20` $\rightarrow$ Requête Redis `GEOSEARCH flotte:positions BYRADIUS 20 KM`.
+4. **Q4 : Sièges libres d'un départ** : `GET /api/departs/{id}/sieges` $\rightarrow$ Consultation dynamique de `reservations_par_depart`.
+5. **Q5 : Retards enregistrés sur une ligne et par jour** : `GET /api/statistiques/retards`.
+6. **Q6 : Voyages programmés d'un chauffeur par semaine** : `GET /api/chauffeurs/me/planning`.
+7. **Q7 : Véhicules disponibles selon leur état** : `GET /api/cars?statut=disponible`.
+8. **Q8 : Départs programmés par ville et par date** : `GET /api/departs?ville_depart=Ngaoundéré&date=...`.
+
+---
+
+## 🛡️ Réservation Atomique & Concurrence (F4 / E5)
+
+La réservation de siège utilise le protocole de consensus **Paxos** natif de Cassandra via une transaction légère (LWT) :
+```sql
+INSERT INTO reservations_par_depart (depart_id, siege, ...) VALUES (...) IF NOT EXISTS;
+```
+En cas de requêtes concurrentes sur le même siège, une seule est appliquée (`[applied]=true`), tandis que la seconde est rejetée avec le code de statut HTTP **409 Conflict**, empêchant formellement toute double réservation.
+
+---
+
+## 🧪 Scripts de Démonstration, Panne et Benchmark
+
+- **Démonstration automatisée :** `bash scripts/demo.sh`
+- **Expérience de distribution & panne (CAP/PACELC) :** `bash scripts/panne.sh`
+- **Benchmark & Indexation SAI :** `bash scripts/bench.sh`
+- **Générateur 5 millions de positions GPS (E7) :** `php data/generate.php --mode=dev` ou `--mode=full`
+- **Suite de tests automatisés :** `php tests/test_suite.php`
+
+---
+
+## 📂 Structure du Répertoire
+
+```text
+FlotteBus/
+├── README.md
+├── AUDIT.md
+├── PROGRESS.md
+├── VALIDATION_FINALE.md
+├── docker-compose.yml
+├── Dockerfile
+├── composer.json
+├── .env.example
+├── .gitignore
+├── data/
+│   ├── generate.php            # Générateur reproductible de 5M de positions (E7)
+│   ├── simulateur.php          # Simulateur GPS temps réel de 200 cars
+│   └── routes/cameroun_axes.json
+├── src/
+│   ├── frontend/               # Interface complète (Voyageur, Chauffeur, Admin)
+│   │   ├── index.html
+│   │   ├── dashboard-admin.html
+│   │   ├── dashboard-chauffeur.html
+│   │   ├── dashboard-voyageur.html
+│   │   ├── admin/
+│   │   ├── css/
+│   │   └── js/ (api.js, etc.)
+│   └── backend/                # Architecture MVC PHP
+│       ├── public/index.php    # Front Controller
+│       ├── config/             # CassandraClient (CQL v4), RedisClient, Config
+│       ├── controllers/        # 9 Contrôleurs REST
+│       ├── middleware/         # Auth, Cors, RBAC
+│       └── routes/api.php      # Définition des routes
+├── scripts/
+│   ├── init.cql                # Schéma Cassandra distribué RF=3
+│   ├── demo.sh                 # Démonstration automatisée
+│   ├── panne.sh                # Expérience de panne (ONE, QUORUM, ALL)
+│   └── bench.sh                # Benchmark avant/après indexation SAI
+├── tests/
+│   └── test_suite.php          # Suite de tests automatisés
+├── results/                    # Rapports d'expériences et mesures réelles
+└── docs/
+    ├── modele/modele_nosql.md
+    ├── rapport/rapport_academique.md
+    └── presentation/diapositives.md
+```
+
+---
+
+## 📄 Licence
+
+Projet académique développé sous licence MIT.
