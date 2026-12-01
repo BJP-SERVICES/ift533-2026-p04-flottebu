@@ -1,0 +1,71 @@
+{
+    "date_benchmark": "2026-12-01T07:41:50+00:00",
+    "volume_par_table": 500,
+    "warmup": 20,
+    "iterations_par_requete": 200,
+    "comportement_sans_index_sans_allow_filtering": "Cassandra CQL Error [0x2200]: Cannot execute this query as it might involve data filtering and thus may have unpredictable performance. If you want to execute this query despite the performance unpredictability, use ALLOW FILTERING",
+    "cout_ecriture_index_sai": {
+        "cars_500_sans_index_ms": 8897.4,
+        "cars_500_avec_sai_ms": 9104.95,
+        "surcout_ecriture_cars_pct": 2.3,
+        "trajets_500_sans_index_ms": 7092.32,
+        "trajets_500_avec_sai_ms": 6635.49,
+        "surcout_ecriture_trajets_pct": -6.4
+    },
+    "requete_1_marque_car": {
+        "description": "Recherche de véhicules par marque (Toyota)",
+        "sans_index_allow_filtering": {
+            "requete_cql": "SELECT * FROM bench_cars_no_index WHERE marque = ? ALLOW FILTERING",
+            "warmup": 20,
+            "iterations": 200,
+            "lignes_retournees": 100,
+            "latence_moyenne_ms": 30.076,
+            "p50_ms": 23.094,
+            "p95_ms": 67.74,
+            "p99_ms": 173.735,
+            "taux_erreur_pct": 0,
+            "trace_id_cassandra": "9b2ea140-ed5a-11f1-99e3-2f1fa6a61694"
+        },
+        "avec_index_sai": {
+            "requete_cql": "SELECT * FROM bench_cars_sai WHERE marque = ?",
+            "warmup": 20,
+            "iterations": 200,
+            "lignes_retournees": 100,
+            "latence_moyenne_ms": 49.593,
+            "p50_ms": 40.612,
+            "p95_ms": 113.004,
+            "p99_ms": 235.056,
+            "taux_erreur_pct": 0,
+            "trace_id_cassandra": "a282b2b0-ed5a-11f1-99e3-2f1fa6a61694"
+        },
+        "gain_latence_pct": -64.9
+    },
+    "requete_2_destination_trajet": {
+        "description": "Recherche de trajets par destination (Garoua)",
+        "sans_index_allow_filtering": {
+            "requete_cql": "SELECT * FROM bench_trajets_no_index WHERE destination = ? ALLOW FILTERING",
+            "warmup": 20,
+            "iterations": 200,
+            "lignes_retournees": 71,
+            "latence_moyenne_ms": 20.067,
+            "p50_ms": 16.645,
+            "p95_ms": 43.384,
+            "p99_ms": 71.008,
+            "taux_erreur_pct": 0,
+            "trace_id_cassandra": "a592b1d0-ed5a-11f1-99e3-2f1fa6a61694"
+        },
+        "avec_index_sai": {
+            "requete_cql": "SELECT * FROM bench_trajets_sai WHERE destination = ?",
+            "warmup": 20,
+            "iterations": 200,
+            "lignes_retournees": 71,
+            "latence_moyenne_ms": 41.969,
+            "p50_ms": 32.407,
+            "p95_ms": 82.072,
+            "p99_ms": 279.508,
+            "taux_erreur_pct": 0,
+            "trace_id_cassandra": "ab133bc0-ed5a-11f1-99e3-2f1fa6a61694"
+        },
+        "gain_latence_pct": -109.1
+    }
+}

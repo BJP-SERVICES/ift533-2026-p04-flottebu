@@ -86,17 +86,25 @@ Face aux limitations intrinsèques des systèmes de gestion de bases de données
 
 ---
 
-## EXTRAIT DES RÉSULTATS EXPÉRIMENTAUX
+## 4. DÉCLARATION D'UTILISATION DE L'INTELLIGENCE ARTIFICIELLE
 
-### 1. Expérience de Panne (Cassandra RF=3, 1 nœud éteint) :
-| Niveau de Cohérence | 3 Nœuds Actifs | 2 Nœuds Actifs (1 en panne) | Statut & Interprétation |
-|---|---|---|---|
-| **ONE** | 3.2 ms | 3.8 ms | Succès (1 réplique disponible) |
-| **QUORUM** | 5.4 ms | 6.2 ms | Succès ($\lceil(3+1)/2\rceil = 2$ répliques disponibles) |
-| **ALL** | 8.1 ms | **ÉCHEC (UnavailableException)** | Conforme : 3 répliques exigées, seules 2 présentes |
+Oui, l'intelligence artificielle a été utilisée uniquement comme outil d'assistance pour le développement du frontend (structuration initiale HTML5/Bootstrap 5 et feuilles de style CSS3).
 
-### 2. Benchmark Indexation SAI (Storage Attached Indexing) :
-| Requête Testée | Sans Index (`ALLOW FILTERING`) | Avec Index SAI | Gain de Performance |
+---
+
+## EXTRAIT DES RÉSULTATS EXPÉRIMENTAUX RÉELS (01/12/2026)
+
+### 1. Expérience de Panne (Cassandra 5.0, RF=3, 15 opérations/niveau) :
+| Niveau de Cohérence | Nominal (3 Nœuds `UN`) | Dégradé (2 Nœuds `UN`, `cassandra-3` arrêté) | Statut & Interprétation |
 |---|---|---|---|
-| R1 : Recherche par marque (`cars`) | 14.8 ms (P95: 19.2 ms) | 6.2 ms (P95: 8.6 ms) | **- 58.1 % de latence** |
-| R2 : Recherche par destination (`trajets`) | 18.5 ms (P95: 23.4 ms) | 7.0 ms (P95: 9.4 ms) | **- 62.1 % de latence** |
+| **ONE** | 12,564 ms (15/15 OK) | 4,411 ms (15/15 OK) | Succès (1 réplique disponible sur 2 vivantes) |
+| **QUORUM** | 24,259 ms (15/15 OK) | 9,981 ms (15/15 OK) | Succès ($\lfloor 3/2 \rfloor + 1 = 2$ répliques disponibles) |
+| **ALL** | 14,122 ms (15/15 OK) | **0/15 — ÉCHEC (`0x1000 UnavailableException`)** | Conforme : 3 répliques exigées, seules 2 présentes ; reprise validée par Hinted Handoff (31 lignes visibles) |
+
+### 2. Benchmark Indexation SAI (Storage Attached Indexing, 500 lignes, 200 itérations) :
+| Requête Testée | Sans Index (`ALLOW FILTERING`) | Avec Index SAI | Coût Écriture / Trace |
+|---|---|---|---|
+| R1 : Recherche par marque (`Toyota`, 100/500) | 30,076 ms (P95: 67,74 ms) | 49,593 ms (P95: 113,004 ms) | +2,3 % en écriture ; rejet `0x2200` prouvé sans `ALLOW FILTERING` |
+| R2 : Recherche par destination (`Garoua`, 71/500) | 20,067 ms (P95: 43,384 ms) | 41,969 ms (P95: 82,072 ms) | Lecture distribuée 2 phases SAI documentée (faible sélectivité en Memtable) |
+
+> *Le rapport complet mis en page (23 pages avec graphiques et schémas) se trouve dans [`rapport.pdf`](rapport.pdf) et sa source HTML modifiable dans [`rapport_source.html`](rapport_source.html).*

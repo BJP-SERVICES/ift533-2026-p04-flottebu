@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1120" height="720" fill="#F8FAFC" rx="12"/>
+  <rect x="0" y="0" width="1120" height="60" fill="#102A43" rx="12"/>
+  <rect x="0" y="48" width="1120" height="12" fill="#102A43"/>
+  <text x="30" y="38" fill="#FFFFFF" font-size="21" font-weight="700">Modélisation NoSQL Guidée par les Requêtes (Q1 à Q8) — Cassandra 5.0 &amp; Redis 7.4</text>
+
+  <!-- Table 1: positions_par_car_jour -->
+  <rect x="30" y="82" width="340" height="190" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="30" y="82" width="340" height="34" rx="8" fill="#4F46E5"/>
+  <rect x="30" y="106" width="340" height="10" fill="#4F46E5"/>
+  <text x="200" y="105" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q1 : positions_par_car_jour</text>
+  <text x="45" y="136" fill="#B91C1C" font-size="12" font-weight="700">PK ((car_id, jour), horodatage DESC)</text>
+  <text x="45" y="158" fill="#1E293B" font-size="11.5">• car_id : text [Partition Key 1]</text>
+  <text x="45" y="177" fill="#1E293B" font-size="11.5">• jour : date [Partition Key 2 - évite hotspots]</text>
+  <text x="45" y="196" fill="#1E293B" font-size="11.5">• horodatage : timestamp [Clustering DESC]</text>
+  <text x="45" y="215" fill="#475569" font-size="11.5">• trajet_id, troncon : text</text>
+  <text x="45" y="234" fill="#475569" font-size="11.5">• latitude, longitude, vitesse : double</text>
+  <text x="45" y="256" fill="#059669" font-size="11" font-weight="700">TTL 30j en temps réel + agregats_horaires_car</text>
+
+  <!-- Table 2: reservations_par_depart -->
+  <rect x="390" y="82" width="340" height="190" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="390" y="82" width="340" height="34" rx="8" fill="#059669"/>
+  <rect x="390" y="106" width="340" height="10" fill="#059669"/>
+  <text x="560" y="105" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q4 / F4 : reservations_par_depart</text>
+  <text x="405" y="136" fill="#B91C1C" font-size="12" font-weight="700">PK ((depart_id), siege)</text>
+  <text x="405" y="158" fill="#1E293B" font-size="11.5">• depart_id : text [Partition Key]</text>
+  <text x="405" y="177" fill="#1E293B" font-size="11.5">• siege : int [Clustering Key unique/siège]</text>
+  <text x="405" y="196" fill="#475569" font-size="11.5">• reservation_id : uuid</text>
+  <text x="405" y="215" fill="#475569" font-size="11.5">• voyageur_id, statut, nom_voyageur : text</text>
+  <text x="405" y="234" fill="#475569" font-size="11.5">• date_reservation : timestamp</text>
+  <text x="405" y="256" fill="#065F46" font-size="11" font-weight="700">Paxos LWT : INSERT ... IF NOT EXISTS (HTTP 409)</text>
+
+  <!-- Table 3: Redis Geospatial -->
+  <rect x="750" y="82" width="340" height="190" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+  <rect x="750" y="82" width="340" height="34" rx="8" fill="#DC2626"/>
+  <rect x="750" y="106" width="340" height="10" fill="#DC2626"/>
+  <text x="920" y="105" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q2 &amp; Q3 : Structures Redis 7.4</text>
+  <text x="765" y="136" fill="#991B1B" font-size="12" font-weight="700">flotte:positions (ZSET Geohash 52-bit)</text>
+  <text x="765" y="158" fill="#1E293B" font-size="11.5">• GEOADD flotte:positions lon lat car_id</text>
+  <text x="765" y="177" fill="#1E293B" font-size="11.5">• GEOSEARCH ... BYRADIUS 20 KM ASC</text>
+  <text x="765" y="200" fill="#991B1B" font-size="12" font-weight="700">car:{id}:position (Hash)</text>
+  <text x="765" y="220" fill="#475569" font-size="11.5">• latitude, longitude, vitesse, trajet_id, horodatage</text>
+  <text x="765" y="242" fill="#991B1B" font-size="12" font-weight="700">session:{token} (String JSON + EX 7200)</text>
+
+  <!-- Row 2 -->
+  <!-- Table 4: trajets & departs_par_ville_jour -->
+  <rect x="30" y="295" width="340" height="175" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <rect x="30" y="295" width="340" height="34" rx="8" fill="#0284C7"/>
+  <rect x="30" y="319" width="340" height="10" fill="#0284C7"/>
+  <text x="200" y="318" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q8 : departs_par_ville_jour &amp; trajets</text>
+  <text x="45" y="348" fill="#B91C1C" font-size="12" font-weight="700">PK ((ville_depart, date_trajet), heure, trajet_id)</text>
+  <text x="45" y="370" fill="#1E293B" font-size="11.5">• Clustering ASC sur heure_depart</text>
+  <text x="45" y="390" fill="#475569" font-size="11.5">• destination, car_id, chauffeur_id, statut, prix</text>
+  <text x="45" y="414" fill="#1E3A8A" font-size="11.5" font-weight="700">Table maître trajets : PK (id)</text>
+  <text x="45" y="434" fill="#475569" font-size="11.5">• Index SAI : chauffeur_id, destination</text>
+  <text x="45" y="454" fill="#0284C7" font-size="11" font-weight="700">Dénormalisation synchronisée à l'écriture</text>
+
+  <!-- Table 5: trajets_par_chauffeur_semaine -->
+  <rect x="390" y="295" width="340" height="175" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <rect x="390" y="295" width="340" height="34" rx="8" fill="#0284C7"/>
+  <rect x="390" y="319" width="340" height="10" fill="#0284C7"/>
+  <text x="560" y="318" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q6 : trajets_par_chauffeur_semaine</text>
+  <text x="405" y="348" fill="#B91C1C" font-size="12" font-weight="700">PK ((chauffeur_id, annee_semaine), date, heure, id)</text>
+  <text x="405" y="370" fill="#1E293B" font-size="11.5">• Partition par chauffeur + semaine ISO (2026-W46)</text>
+  <text x="405" y="390" fill="#1E293B" font-size="11.5">• Clustering ASC : date_trajet, heure_depart</text>
+  <text x="405" y="414" fill="#475569" font-size="11.5">• ville_depart, destination, car_id, statut</text>
+  <text x="405" y="440" fill="#0284C7" font-size="11" font-weight="700">Lecture O(1) du planning hebdomadaire</text>
+
+  <!-- Table 6: cars & cars_par_etat -->
+  <rect x="750" y="295" width="340" height="175" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+  <rect x="750" y="295" width="340" height="34" rx="8" fill="#0284C7"/>
+  <rect x="750" y="319" width="340" height="10" fill="#0284C7"/>
+  <text x="920" y="318" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q7 : cars &amp; cars_par_etat</text>
+  <text x="765" y="348" fill="#B91C1C" font-size="12" font-weight="700">cars : PK (id) | cars_par_etat : PK ((statut), car_id)</text>
+  <text x="765" y="370" fill="#1E293B" font-size="11.5">• statut : disponible | en service | en maintenance</text>
+  <text x="765" y="390" fill="#475569" font-size="11.5">• immatriculation, marque, modele, capacite, clim</text>
+  <text x="765" y="414" fill="#475569" font-size="11.5">• Index SAI Cassandra 5.0 : idx_cars_marque, idx_cars_statut</text>
+  <text x="765" y="440" fill="#0284C7" font-size="11" font-weight="700">Benchmark E8 : SAI vs ALLOW FILTERING</text>
+
+  <!-- Row 3: Analytics & Security -->
+  <rect x="30" y="495" width="520" height="190" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <rect x="30" y="495" width="520" height="34" rx="8" fill="#D97706"/>
+  <rect x="30" y="519" width="520" height="10" fill="#D97706"/>
+  <text x="290" y="518" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Q5 &amp; E6 : Tables Analytiques &amp; Agrégats Pré-calculés</text>
+  <text x="45" y="550" fill="#92400E" font-size="12" font-weight="700">1. retards_par_ligne_jour : PK ((ligne_id, jour), trajet_id)</text>
+  <text x="45" y="570" fill="#475569" font-size="11.5">   Retards en minutes, heure prévue vs réelle, cause du retard (Q5).</text>
+  <text x="45" y="594" fill="#92400E" font-size="12" font-weight="700">2. statistiques_par_troncon : PK ((troncon), jour DESC)</text>
+  <text x="45" y="614" fill="#475569" font-size="11.5">   Vitesse moyenne, min, max, nombre de mesures sans scanner 5M de lignes.</text>
+  <text x="45" y="638" fill="#92400E" font-size="12" font-weight="700">3. statistiques_par_ligne_jour : PK ((ligne_id), jour DESC)</text>
+  <text x="45" y="658" fill="#475569" font-size="11.5">   Voyages prévus/terminés/annulés, retard moyen, taux de remplissage.</text>
+
+  <rect x="570" y="495" width="520" height="190" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+  <rect x="570" y="495" width="520" height="34" rx="8" fill="#334155"/>
+  <rect x="570" y="519" width="520" height="10" fill="#334155"/>
+  <text x="830" y="518" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">E11 : Sécurité, Identités &amp; Gouvernance des Accès</text>
+  <text x="585" y="550" fill="#1E293B" font-size="12" font-weight="700">• chauffeurs : PK (id) + SAI (matricule) | chauffeurs_par_matricule</text>
+  <text x="585" y="572" fill="#1E293B" font-size="12" font-weight="700">• administrateurs : PK (id) + SAI (username)</text>
+  <text x="585" y="594" fill="#1E293B" font-size="12" font-weight="700">• utilisateurs_par_identifiant : PK (username)</text>
+  <text x="585" y="616" fill="#1E293B" font-size="12" font-weight="700">• journal_audit : PK ((role), horodatage DESC, evenement_id)</text>
+  <text x="585" y="644" fill="#059669" font-size="11.5" font-weight="700">Mots de passe hachés bcrypt (password_hash) • Protection du dernier admin</text>
+  <text x="585" y="664" fill="#475569" font-size="11">Règles strictes : zéro JOIN, zéro ALLOW FILTERING en production</text>
+</svg>

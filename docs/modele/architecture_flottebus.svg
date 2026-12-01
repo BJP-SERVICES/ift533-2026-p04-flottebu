@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#102A43"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#1976D2"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#059669"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="660" fill="url(#bgGrad)" rx="12"/>
+  <rect x="0" y="0" width="1100" height="64" fill="url(#navyGrad)" rx="12"/>
+  <rect x="0" y="52" width="1100" height="12" fill="url(#navyGrad)"/>
+  <text x="32" y="40" fill="#FFFFFF" font-size="22" font-weight="700">Architecture Technique Distribuée — FlotteBus (P04 / UE IFT533)</text>
+
+  <!-- Frontend Layer -->
+  <rect x="35" y="95" width="270" height="360" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+  <rect x="35" y="95" width="270" height="40" rx="12" fill="#DBEAFE"/>
+  <rect x="35" y="123" width="270" height="12" fill="#DBEAFE"/>
+  <text x="170" y="121" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">1. Couche Frontend (Client)</text>
+
+  <rect x="55" y="152" width="230" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="170" y="176" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">Espace Voyageur</text>
+  <text x="170" y="196" text-anchor="middle" fill="#047857" font-size="11">Recherche Q8 • Plan de sièges Q4</text>
+  <text x="170" y="212" text-anchor="middle" fill="#047857" font-size="11">Réservation LWT • Suivi GPS &amp; ETA</text>
+
+  <rect x="55" y="238" width="230" height="72" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="170" y="262" text-anchor="middle" fill="#1E40AF" font-size="13" font-weight="700">Espace Chauffeur</text>
+  <text x="170" y="282" text-anchor="middle" fill="#1D4ED8" font-size="11">Planning hebdomadaire Q6</text>
+  <text x="170" y="298" text-anchor="middle" fill="#1D4ED8" font-size="11">GPS Smartphone HTML5 (10s) • Maps</text>
+
+  <rect x="55" y="324" width="230" height="72" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="170" y="348" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">Espace Administrateur</text>
+  <text x="170" y="368" text-anchor="middle" fill="#B45309" font-size="11">Flotte, Chauffeurs, Trajets &amp; Conflits</text>
+  <text x="170" y="384" text-anchor="middle" fill="#B45309" font-size="11">Carte Leaflet • GEOSEARCH 20km • Stats</text>
+
+  <text x="170" y="432" text-anchor="middle" fill="#475569" font-size="11">HTML5 • CSS3 • JS Vanilla • Bootstrap 5 • Leaflet</text>
+
+  <!-- Backend Layer -->
+  <rect x="375" y="95" width="310" height="360" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="375" y="95" width="310" height="40" rx="12" fill="#1976D2"/>
+  <rect x="375" y="123" width="310" height="12" fill="#1976D2"/>
+  <text x="530" y="121" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">2. API REST PHP 8.2 MVC (flottebus_app)</text>
+
+  <rect x="395" y="150" width="270" height="48" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="530" y="170" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Front Controller + Routeur + Middlewares</text>
+  <text x="530" y="187" text-anchor="middle" fill="#475569" font-size="11">CORS • Auth Session Redis • RBAC • Validation</text>
+
+  <rect x="395" y="210" width="270" height="96" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="530" y="230" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">9 Contrôleurs Métier</text>
+  <text x="530" y="249" text-anchor="middle" fill="#334155" font-size="11">Auth • Car • Chauffeur • Trajet • Planning</text>
+  <text x="530" y="266" text-anchor="middle" fill="#334155" font-size="11">Admin • GpsController (ETA, Proximité Q3)</text>
+  <text x="530" y="283" text-anchor="middle" fill="#334155" font-size="11">ReservationController (LWT) • Statistiques (E6)</text>
+
+  <rect x="395" y="320" width="128" height="115" rx="6" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="459" y="344" text-anchor="middle" fill="#312E81" font-size="12" font-weight="700">CassandraClient</text>
+  <text x="459" y="363" text-anchor="middle" fill="#4338CA" font-size="10.5">Protocole CQL v4</text>
+  <text x="459" y="380" text-anchor="middle" fill="#4338CA" font-size="10.5">PREPARE / EXECUTE</text>
+  <text x="459" y="397" text-anchor="middle" fill="#4338CA" font-size="10.5">BATCH &amp; LWT Paxos</text>
+  <text x="459" y="414" text-anchor="middle" fill="#4338CA" font-size="10.5">ONE/QUORUM/ALL</text>
+
+  <rect x="537" y="320" width="128" height="115" rx="6" fill="#FEF2F2" stroke="#EF4444"/>
+  <text x="601" y="344" text-anchor="middle" fill="#7F1D1D" font-size="12" font-weight="700">RedisClient</text>
+  <text x="601" y="363" text-anchor="middle" fill="#B91C1C" font-size="10.5">Protocole RESP TCP</text>
+  <text x="601" y="380" text-anchor="middle" fill="#B91C1C" font-size="10.5">AUTH + GEOADD</text>
+  <text x="601" y="397" text-anchor="middle" fill="#B91C1C" font-size="10.5">GEOPOS / GEOSEARCH</text>
+  <text x="601" y="414" text-anchor="middle" fill="#B91C1C" font-size="10.5">HSET • Sessions TTL</text>
+
+  <!-- Data Layer: Cassandra Cluster -->
+  <rect x="755" y="95" width="310" height="225" rx="12" fill="#FFFFFF" stroke="#6366F1" stroke-width="2"/>
+  <rect x="755" y="95" width="310" height="40" rx="12" fill="#312E81"/>
+  <rect x="755" y="123" width="310" height="12" fill="#312E81"/>
+  <text x="910" y="121" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">3a. Cluster Cassandra 5.0 (RF = 3)</text>
+
+  <rect x="772" y="150" width="84" height="82" rx="8" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="814" y="175" text-anchor="middle" fill="#1E1B4B" font-size="12" font-weight="700">cassandra-1</text>
+  <text x="814" y="194" text-anchor="middle" fill="#3730A3" font-size="10">Seed • UN</text>
+  <text x="814" y="210" text-anchor="middle" fill="#3730A3" font-size="10">Port 9042</text>
+
+  <rect x="868" y="150" width="84" height="82" rx="8" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="910" y="175" text-anchor="middle" fill="#1E1B4B" font-size="12" font-weight="700">cassandra-2</text>
+  <text x="910" y="194" text-anchor="middle" fill="#3730A3" font-size="10">Replica • UN</text>
+  <text x="910" y="210" text-anchor="middle" fill="#3730A3" font-size="10">Port 9042</text>
+
+  <rect x="964" y="150" width="84" height="82" rx="8" fill="#E0E7FF" stroke="#4F46E5"/>
+  <text x="1006" y="175" text-anchor="middle" fill="#1E1B4B" font-size="12" font-weight="700">cassandra-3</text>
+  <text x="1006" y="194" text-anchor="middle" fill="#3730A3" font-size="10">Replica • UN</text>
+  <text x="1006" y="210" text-anchor="middle" fill="#3730A3" font-size="10">Port 9042</text>
+
+  <text x="910" y="258" text-anchor="middle" fill="#312E81" font-size="11.5" font-weight="700">Keyspace flottebus_ks (NetworkTopologyStrategy, datacenter1: 3)</text>
+  <text x="910" y="278" text-anchor="middle" fill="#475569" font-size="11">5M Positions GPS • Réservations Paxos LWT • Index SAI • Analytique E6</text>
+  <text x="910" y="296" text-anchor="middle" fill="#475569" font-size="11">Gossip • Hinted Handoff • Volumes Persistants Docker</text>
+
+  <!-- Data Layer: Redis -->
+  <rect x="755" y="340" width="310" height="115" rx="12" fill="#FFFFFF" stroke="#EF4444" stroke-width="2"/>
+  <rect x="755" y="340" width="310" height="36" rx="12" fill="#B91C1C"/>
+  <rect x="755" y="364" width="310" height="12" fill="#B91C1C"/>
+  <text x="910" y="364" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">3b. Redis 7.4 In-Memory (flottebus_redis)</text>
+  <text x="910" y="398" text-anchor="middle" fill="#7F1D1D" font-size="11.5" font-weight="700">flotte:positions (Sorted Set Géospatial)</text>
+  <text x="910" y="418" text-anchor="middle" fill="#475569" font-size="11">car:{id}:position (Hash temps réel) • session:{token} (TTL)</text>
+  <text x="910" y="438" text-anchor="middle" fill="#475569" font-size="11">Authentification requirepass • Persistance AOF</text>
+
+  <!-- Simulator & Generator Layer -->
+  <rect x="35" y="485" width="1030" height="145" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="35" y="485" width="1030" height="36" rx="12" fill="#065F46"/>
+  <rect x="35" y="509" width="1030" height="12" fill="#065F46"/>
+  <text x="550" y="509" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">4. Ingestion Temps Réel &amp; Volumétrie NoSQL (Réseau interne flottebus_net)</text>
+
+  <rect x="60" y="538" width="465" height="75" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="292" y="562" text-anchor="middle" fill="#065F46" font-size="13" font-weight="700">Simulateur Temps Réel (flottebus_simulator)</text>
+  <text x="292" y="582" text-anchor="middle" fill="#047857" font-size="11">200 Cars actifs sur 6 corridors camerounais (cameroun_axes.json)</text>
+  <text x="292" y="599" text-anchor="middle" fill="#047857" font-size="11">Cycle 10s : GEOADD/HSET Redis + INSERT Cassandra (positions_par_car_jour)</text>
+
+  <rect x="575" y="538" width="465" height="75" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="807" y="562" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="700">Générateur Massif Reproductible (data/generate.php)</text>
+  <text x="807" y="582" text-anchor="middle" fill="#1D4ED8" font-size="11">200 Cars x 25 000 positions = 5 000 000 points GPS (Seed = 42)</text>
+  <text x="807" y="599" text-anchor="middle" fill="#1D4ED8" font-size="11">Lots UNLOGGED BATCH mono-partition • Empreinte RAM maîtrisée (&lt; 64 Mo)</text>
+
+  <!-- Arrows -->
+  <line x1="305" y1="275" x2="372" y2="275" stroke="#1976D2" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="338" y="264" text-anchor="middle" fill="#1976D2" font-size="10.5" font-weight="700">HTTP/JSON</text>
+
+  <line x1="685" y1="220" x2="752" y2="220" stroke="#4F46E5" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="720" y="209" text-anchor="middle" fill="#4338CA" font-size="10" font-weight="700">CQL v4</text>
+
+  <line x1="685" y1="395" x2="752" y2="395" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+  <text x="720" y="384" text-anchor="middle" fill="#B91C1C" font-size="10" font-weight="700">RESP</text>
+
+  <line x1="880" y1="485" x2="880" y2="458" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="990" y1="485" x2="990" y2="323" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+</svg>

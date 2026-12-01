@@ -1,0 +1,58 @@
+{
+    "date_experience": "2026-12-01T07:56:51+00:00",
+    "methode": "Requêtes HTTP parallèles curl_multi vers POST \/api\/reservations (Paxos LWT IF NOT EXISTS)",
+    "nombre_essais": 5,
+    "tous_essais_valides": true,
+    "essais": [
+        {
+            "essai": 1,
+            "depart_id": "TRJ-001",
+            "siege": 21,
+            "codes_http_recus": [
+                201,
+                409
+            ],
+            "un_succes_201_un_conflit_409": true
+        },
+        {
+            "essai": 2,
+            "depart_id": "TRJ-001",
+            "siege": 22,
+            "codes_http_recus": [
+                201,
+                409
+            ],
+            "un_succes_201_un_conflit_409": true
+        },
+        {
+            "essai": 3,
+            "depart_id": "TRJ-001",
+            "siege": 23,
+            "codes_http_recus": [
+                201,
+                409
+            ],
+            "un_succes_201_un_conflit_409": true
+        },
+        {
+            "essai": 4,
+            "depart_id": "TRJ-001",
+            "siege": 24,
+            "codes_http_recus": [
+                201,
+                409
+            ],
+            "un_succes_201_un_conflit_409": true
+        },
+        {
+            "essai": 5,
+            "depart_id": "TRJ-001",
+            "siege": 25,
+            "codes_http_recus": [
+                201,
+                409
+            ],
+            "un_succes_201_un_conflit_409": true
+        }
+    ]
+}

@@ -1,6 +1,10 @@
 # MODÉLISATION DES DONNÉES NOSQL — FLOTTEBUS (UE IFT533 P04)
 *Binôme P04 — Licence 3 Génie Logiciel — IUT Université de Ngaoundéré*
 
+**Schémas vectoriels associés :**
+- [Architecture technique distribuée (`architecture_flottebus.svg`)](architecture_flottebus.svg)
+- [Modèle de données Cassandra 5.0 & Redis 7.4 (`modele_donnees_cassandra_redis.svg`)](modele_donnees_cassandra_redis.svg)
+
 ---
 
 ## 1. STRATÉGIE DE MODÉLISATION GUIDÉE PAR LES REQUÊTES

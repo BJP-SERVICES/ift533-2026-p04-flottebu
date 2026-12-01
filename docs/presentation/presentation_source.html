@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1E293B; background: #F5F7FB; }
+  .slide {
+    width: 338.67mm; height: 190.5mm;
+    page-break-after: always; break-after: page;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: #F5F7FB; overflow: hidden;
+  }
+  .slide.cover {
+    background: linear-gradient(135deg, #102A43 0%, #1E3A8A 100%);
+    color: #FFFFFF; padding: 30mm 26mm; justify-content: center;
+  }
+  .cover-sub { color: #7DD3FC; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10mm; }
+  .slide.cover h1 { font-size: 32pt; margin: 0 0 10mm 0; line-height: 1.2; color: #FFFFFF; }
+  .cover-meta { font-size: 15pt; color: #E2E8F0; margin-bottom: 18mm; }
+  .cover-foot { font-size: 12pt; color: #94A3B8; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 6mm; }
+  header { background: #102A43; color: #FFFFFF; padding: 6mm 16mm; }
+  header .cat { color: #7DD3FC; font-size: 10.5pt; font-weight: 700; margin-bottom: 2mm; }
+  header h2 { margin: 0; font-size: 22pt; color: #FFFFFF; }
+  .cols { display: flex; gap: 10mm; padding: 10mm 16mm; flex: 1; }
+  .card { flex: 1; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 8mm 9mm; }
+  .card h3 { margin: 0 0 6mm 0; font-size: 16pt; border-bottom: 2px solid #E2E8F0; padding-bottom: 3mm; }
+  .card h3.c1 { color: #1976D2; }
+  .card h3.c2 { color: #102A43; }
+  .card ul { margin: 0; padding-left: 6mm; }
+  .card li { font-size: 13pt; line-height: 1.48; margin-bottom: 4.5mm; }
+  footer { padding: 0 16mm 5mm 16mm; font-size: 10pt; color: #64748B; }
+</style>
+</head>
+<body>
+
+        <section class="slide cover">
+          <div class="cover-sub">Projet P04 — UE IFT533 (Bases de Données Non Structurées)</div>
+          <h1>FlotteBus : Gestion et Suivi Géospatial des Cars Interurbains</h1>
+          <div class="cover-meta">Apache Cassandra 5.0 (Cluster 3 nœuds, RF=3) • Redis 7.4 • API REST PHP 8.2 • Docker Compose</div>
+          <div class="cover-foot">Binôme P04 : [Nom 1 & Nom 2 à compléter] | L3 Génie Logiciel — IUT Université de Ngaoundéré | 2025 – 2026</div>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 2/15</div>
+            <h2>Contexte et problématique</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Réseau interurbain camerounais</h3>
+              <ul><li>6 corridors stratégiques : Ngaoundéré–Garoua, Garoua–Maroua, Ngaoundéré–Yaoundé, Yaoundé–Douala, Yaoundé–Bertoua, Douala–Bafoussam.</li><li>Flotte simulée de 200 autocars en circulation simultanée.</li><li>Contraintes de terrain : longues distances (> 850 km), Falaise de Mbé, pertes réseau.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Défis techniques des données</h3>
+              <ul><li>20 écritures GPS/s continues (72 000 pts/h ; cible historique : 5 000 000 de positions).</li><li>Goulot d'étranglement des index B-Tree relationnels sous flux temporels.</li><li>Risque critique de double réservation sur le même siège sous forte concurrence.</li><li>Besoin de recherches spatiales instantanées (< 20 km des gares).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 2 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 3/15</div>
+            <h2>Objectifs</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Objectifs fonctionnels & opérationnels</h3>
+              <ul><li>Centraliser la gestion de la flotte (cars, chauffeurs, plannings sans chevauchement).</li><li>Offrir aux voyageurs une billetterie atomique sans double attribution.</li><li>Suivre en direct les véhicules sur carte Leaflet avec calcul d'ETA.</li><li>Fournir aux chauffeurs leur planning hebdomadaire et le guidage GPS.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Objectifs académiques P04 (E1 à E12)</h3>
+              <ul><li>Déployer un cluster Cassandra 5.0 distribué à 3 nœuds (RF = 3).</li><li>Concevoir une modélisation guidée par les 8 requêtes métier Q1–Q8.</li><li>Prouver la tolérance aux pannes (ONE / QUORUM / ALL & Hinted Handoff).</li><li>Garantir une reproductibilité complète en 5 commandes Docker max.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 3 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 4/15</div>
+            <h2>Fonctionnalités (F1 à F5 & Portails)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Trois portails cloisonnés (RBAC)</h3>
+              <ul><li>Espace Voyageur : recherche de départs, plan visuel des sièges, code FB-..., suivi live.</li><li>Espace Chauffeur : planning hebdomadaire, fiche trajet, GPS HTML5 + Google Maps.</li><li>Espace Administrateur : 6 KPIs, CRUD complet, détection de conflits horaires, carte flotte.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Cinq fonctionnalités cœur (F1 à F5)</h3>
+              <ul><li>F1 : Envoi GPS réel smartphone toutes les 10 secondes (POST /api/gps/position).</li><li>F2 : Simulateur autonome de 200 cars sur axes JSON camerounais.</li><li>F3 : Recherche de proximité dans un rayon de 20 km (Redis GEOSEARCH).</li><li>F4 : Réservation atomique Paxos (IF NOT EXISTS) -> HTTP 201 ou 409.</li><li>F5 : Calcul backend d'ETA (distance Haversine × 1,25 / vitesse).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 4 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 5/15</div>
+            <h2>Requêtes métier (Q1 à Q8)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Requêtes Q1 à Q4 (Télémétrie & Places)</h3>
+              <ul><li>Q1 : Historique GPS d'un car sur une journée -> positions_par_car_jour.</li><li>Q2 : Dernière position GPS d'un car -> Redis car:{id}:position.</li><li>Q3 : Cars à moins de 20 km d'une gare -> Redis GEOSEARCH BYRADIUS.</li><li>Q4 : Sièges libres d'un départ -> reservations_par_depart.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Requêtes Q5 à Q8 (Exploitation)</h3>
+              <ul><li>Q5 : Retards enregistrés par ligne/jour -> retards_par_ligne_jour.</li><li>Q6 : Voyages programmés d'un chauffeur -> trajets_par_chauffeur_semaine.</li><li>Q7 : Véhicules disponibles selon état -> cars & cars_par_etat.</li><li>Q8 : Départs programmés par ville et date -> departs_par_ville_jour.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 5 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 6/15</div>
+            <h2>Choix de Cassandra et Redis face à SQL</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Apache Cassandra 5.0 (LSM-Tree & RF=3)</h3>
+              <ul><li>Écritures séquentielles (CommitLog + Memtable) adaptées aux 5M de positions.</li><li>Architecture sans maître (Peer-to-Peer) : aucune interruption sur perte d'un nœud.</li><li>Consensus Paxos (LWT) intégré pour l'unicité des sièges sans verrou global.</li><li>Indexation SAI native pour filtrer sans ALLOW FILTERING.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Redis 7.4 (In-Memory & Géospatial)</h3>
+              <ul><li>Index géospatial natif 52-bit Geohash (GEOADD / GEOSEARCH) en O(N + log M).</li><li>Évite les formules trigonométriques coûteuses sur disque (SQL).</li><li>Stockage des sessions utilisateurs avec expiration TTL automatique.</li><li>Complémentarité : Redis pour l'instantané, Cassandra pour l'historique et LWT.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 6 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 7/15</div>
+            <h2>Architecture générale</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">4 couches découplées</h3>
+              <ul><li>Frontend : HTML5, CSS3, Bootstrap 5, JS Vanilla (js/api.js), Leaflet.</li><li>Backend : API REST PHP 8.2 MVC (Front Controller, Routeur, 9 Contrôleurs).</li><li>Pilotes natifs TCP : CassandraClient (CQL v4 binaire) & RedisClient (RESP).</li><li>Données & Ingestion : Cluster Cassandra 3 nœuds, Redis AOF, Simulateur 200 cars.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Sécurité & isolation</h3>
+              <ul><li>Mots de passe hachés bcrypt (password_hash / password_verify).</li><li>Contrôle RBAC serveur : blocage strict des routes admin pour les chauffeurs.</li><li>Protection du dernier administrateur actif (HTTP 409).</li><li>Authentification Redis (--requirepass) et secrets hors Git (.env).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 7 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 8/15</div>
+            <h2>Modélisation NoSQL guidée par les requêtes</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Partitionnement & Clustering Cassandra</h3>
+              <ul><li>positions_par_car_jour : PK ((car_id, jour), horodatage DESC).</li><li>Clé composite (car_id, jour) : borne la taille des partitions (< 8 640 pts/jour).</li><li>Clustering DESC : lecture immédiate des points récents sans tri RAM.</li><li>Extension TTL 30j (2 592 000 s) + table durable agregats_horaires_car.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Dénormalisation & Clés Redis</h3>
+              <ul><li>Zéro JOIN : synchronisation des tables departs_par_ville_jour et plannings.</li><li>Index SAI Cassandra 5.0 : cars(marque, statut), chauffeurs(matricule), trajets(chauffeur_id).</li><li>Redis flotte:positions (ZSET) + car:{id}:position (Hash) + session:{token}.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 8 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 9/15</div>
+            <h2>Déploiement Docker</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">6 conteneurs sur réseau flottebus_net</h3>
+              <ul><li>cassandra-1 (Seed), cassandra-2, cassandra-3 : Cassandra 5.0.9, datacenter1, RF=3.</li><li>redis : Redis 7.4 Alpine avec persistance AOF et requirepass.</li><li>app : PHP 8.2 CLI exposant HTTP/API sur le port 8080.</li><li>simulator : exécution continue de data/simulateur.php (200 cars / 10 s).</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Dimensionnement & Idempotence</h3>
+              <ul><li>Heap JVM réglé à MAX_HEAP_SIZE=512M par nœud pour tourner sur 8 Go RAM.</li><li>4 volumes persistants Docker (cassandra1..3_data, redis_data).</li><li>Healthchecks ordonnancés + scripts idempotents init.sh et seed.sh.</li><li>nodetool status confirmé : 3 nœuds UN (Up/Normal).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 9 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 10/15</div>
+            <h2>Simulation GPS et générateur massif</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Simulateur temps réel 200 cars (F2)</h3>
+              <ul><li>Tracés routiers reproductibles (data/routes/cameroun_axes.json).</li><li>200 véhicules (CAR-001 à CAR-200) émettant toutes les 10 secondes.</li><li>Double mise à jour : Redis GEOADD/HSET (temps réel) + Cassandra (historique).</li><li>Détection validée par GEOSEARCH : 8 cars trouvés < 20 km de Ngaoundéré.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Générateur massif seed 42 (E7)</h3>
+              <ul><li>data/generate.php : graine 42, lots UNLOGGED BATCH mono-partition (200 lignes).</li><li>Banc mesuré (100 000 pos.) : 35.913 s (2785 pos/s), pic RAM 2 Mo.</li><li>0 erreur de lot ; vérification CQL exacte (500 pts pour CAR-001/J1).</li><li>Mode --mode=full prêt pour 200 cars × 25 000 = 5 000 000 positions.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 10 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 11/15</div>
+            <h2>Expérience de panne (CAP & PACELC)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Protocole & Mesures réelles (scripts/panne.sh)</h3>
+              <ul><li>Nominal (3/3 UN) : ONE 12.564 ms | QUORUM 24.259 ms | ALL 14.122 ms (15/15 OK).</li><li>Panne cassandra-3 (2/3 UN) : ONE 15/15 OK (4.411 ms).</li><li>Panne cassandra-3 : QUORUM 15/15 OK (9.981 ms — quorum 2/3 atteint).</li><li>Panne cassandra-3 : ALL 0/15 OK -> CQL Error [0x1000] UnavailableException.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Analyse théorique & Hinted Handoff</h3>
+              <ul><li>CAP : Cassandra privilégie la disponibilité (AP) sous partition pour ONE/QUORUM.</li><li>PACELC : PA/EL par défaut, configurable PC/EC avec QUORUM (R+W > RF : 2+2 > 3).</li><li>Redémarrage de cassandra-3 : retour à 3/3 UN, lecture ALL = 31 lignes visibles.</li><li>Preuve réelle du rattrapage automatique des mutations via Hinted Handoff.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 11 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 12/15</div>
+            <h2>Gestion de la concurrence (Paxos LWT)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Problème de la concurrence naïve</h3>
+              <ul><li>Deux voyageurs cliquent simultanément sur le siège n°21 de TRJ-001.</li><li>Approche naïve SELECT + INSERT : les deux lisent 'libre' -> double réservation.</li><li>Table dédiée : reservations_par_depart avec PRIMARY KEY ((depart_id), siege).</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Solution & Résultats mesurés (test_concurrence_http.php)</h3>
+              <ul><li>Requête atomique : INSERT INTO reservations_par_depart (...) IF NOT EXISTS.</li><li>Consensus distribué Paxos à cohérence série (SERIAL) sur la partition.</li><li>5/5 essais parallèles curl_multi sur POST /api/reservations : [201, 409].</li><li>1 gagnant confirmé ([applied]=true), 1 rejeté proprement en HTTP 409 Conflict.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 12 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 13/15</div>
+            <h2>Analytique et performances (E6 & E8)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">4 Traitements analytiques Cassandra (E6)</h3>
+              <ul><li>1. Vitesses par tronçon : 74,8 km/h (YAO–DLA) vs 61,4 km/h (Falaise Mbé).</li><li>2. Retards moyens (Q5) : 8,5 min (GAR–MAR) vs 22,8 min (YAO–DLA).</li><li>3. Taux de remplissage calculé dynamiquement depuis trajets & agrégats.</li><li>4. Voyages terminés / annulés lus sans scanner les 5M de positions.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Benchmark réel SAI vs ALLOW FILTERING (E8)</h3>
+              <ul><li>Sans index ni ALLOW FILTERING : rejet immédiat (Erreur CQL 0x2200).</li><li>Surcoût écriture SAI mesuré : +2.3% sur 500 lignes.</li><li>R1 Cars (500 lignes, 100 lues) : 30.076 ms (ALLOW FILTERING) vs 49.593 ms (SAI).</li><li>Explication : faible sélectivité (20%) en Memtable favorise scan local ; SAI devient décisif sur gros volumes sélectifs.</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 13 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 14/15</div>
+            <h2>Démonstration (Reproductibilité & Scénario 5 min)</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Reproductibilité en 5 commandes (E12)</h3>
+              <ul><li>1. git clone https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus.git</li><li>2. cp .env.example .env</li><li>3. docker compose up -d --build</li><li>4. docker compose exec app bash scripts/init.sh && bash scripts/seed.sh</li><li>5. docker compose exec app bash scripts/demo.sh</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Plan de démonstration live (5 minutes)</h3>
+              <ul><li>1 min : nodetool status (3 UN) + php tests/test_suite.php (23/23 PASS).</li><li>1 min : scripts/demo.sh (9/9 étapes : Q1-Q8, GEOSEARCH, LWT, ETA).</li><li>2 min : http://localhost:8080 (Voyageur LWT 201/409, Chauffeur GPS, Carte Admin 200 cars).</li><li>1 min : Résultats JSON réels (panne_experiment.json & concurrence_experiment.json).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 14 / 15</footer>
+        </section>
+        <section class="slide">
+          <header>
+            <div class="cat">FLOTTEBUS P04 (UE IFT533) — DIAPOSITIVE 15/15</div>
+            <h2>Conclusion et perspectives</h2>
+          </header>
+          <div class="cols">
+            <div class="card">
+              <h3 class="c1">Bilan complet du projet P04</h3>
+              <ul><li>12 exigences (E1 à E12) et 8 requêtes métier (Q1 à Q8) validées sur cluster réel.</li><li>23/23 tests unitaires/intégration et 5/5 essais HTTP parallèles LWT réussis.</li><li>Expérience de panne réelle confirmant CAP/PACELC et Hinted Handoff.</li><li>Application Full Stack fonctionnelle, sécurisée et documentée.</li></ul>
+            </div>
+            <div class="card">
+              <h3 class="c2">Perspectives d'évolution</h3>
+              <ul><li>Bus d'événements Apache Kafka pour absorber l'ingestion IoT à l'échelle nationale.</li><li>Réplication multi-datacenter réelle (Yaoundé, Douala, Ngaoundéré) en LOCAL_QUORUM.</li><li>Billets voyageurs avec QR Code vérifiable hors ligne.</li><li>Merci pour votre attention — Place aux questions du jury (10 min).</li></ul>
+            </div>
+          </div>
+          <footer>FlotteBus — IUT Université de Ngaoundéré (L3 Génie Logiciel) | Slide 15 / 15</footer>
+        </section>
+</body>
+</html>

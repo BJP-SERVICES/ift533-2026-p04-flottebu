@@ -1,0 +1,14 @@
+{
+    "date_generation": "2026-12-01T07:42:31+00:00",
+    "graine_seed": 42,
+    "mode": "dev",
+    "nombre_cars": 200,
+    "positions_par_car": 500,
+    "total_positions": 100000,
+    "verification_car_001_jour1": 500,
+    "duree_secondes": 35.913,
+    "debit_positions_sec": 2785,
+    "memoire_pic_mo": 2,
+    "erreurs": 0,
+    "statut": "SUCCES_VALIDE"
+}

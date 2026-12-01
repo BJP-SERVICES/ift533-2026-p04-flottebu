@@ -1,0 +1,80 @@
+{
+  "date_experience": "2026-12-01T07:46:59Z",
+  "technologie": "Apache Cassandra 5.0",
+  "replication_factor": 3,
+  "topologie": "3 nœuds (cassandra-1, cassandra-2, cassandra-3), datacenter1",
+  "resultats_nominaux_3_noeuds": {
+    "ONE": {
+        "operations": 15,
+        "succes": 15,
+        "echecs": 0,
+        "latence_moyenne_ms": 12.564,
+        "p50_ms": 12.244,
+        "p95_ms": 31.382,
+        "p99_ms": 31.382,
+        "erreur": null
+    },
+    "QUORUM": {
+        "operations": 15,
+        "succes": 15,
+        "echecs": 0,
+        "latence_moyenne_ms": 24.259,
+        "p50_ms": 22.716,
+        "p95_ms": 42.794,
+        "p99_ms": 42.794,
+        "erreur": null
+    },
+    "ALL": {
+        "operations": 15,
+        "succes": 15,
+        "echecs": 0,
+        "latence_moyenne_ms": 14.122,
+        "p50_ms": 15.552,
+        "p95_ms": 23.262,
+        "p99_ms": 23.262,
+        "erreur": null
+    }
+},
+  "resultats_degrades_2_noeuds": {
+    "ONE": {
+        "operations": 15,
+        "succes": 15,
+        "echecs": 0,
+        "latence_moyenne_ms": 4.411,
+        "p50_ms": 3.332,
+        "p95_ms": 11.152,
+        "p99_ms": 11.152,
+        "erreur": null
+    },
+    "QUORUM": {
+        "operations": 15,
+        "succes": 15,
+        "echecs": 0,
+        "latence_moyenne_ms": 9.981,
+        "p50_ms": 9.472,
+        "p95_ms": 18.072,
+        "p99_ms": 18.072,
+        "erreur": null
+    },
+    "ALL": {
+        "operations": 15,
+        "succes": 0,
+        "echecs": 15,
+        "latence_moyenne_ms": 6.141,
+        "p50_ms": 4.105,
+        "p95_ms": 15.41,
+        "p99_ms": 15.41,
+        "erreur": "Cassandra CQL Error [0x1000]: Cannot achieve consistency level ALL"
+    }
+},
+  "recuperation_hinted_handoff": {
+    "lecture_consistency_all_reussie": true,
+    "lignes_visibles_apres_reprise": 31,
+    "hinted_handoff_verifie": true
+},
+  "analyse_cap_pacelc": {
+    "cap": "Cassandra est AP (Availability + Partition tolerance) par défaut, tout en offrant la cohérence réglable (Tunable Consistency).",
+    "pacelc": "PA/EL par défaut, configurable en PC/EC avec QUORUM (R + W > N : 2 + 2 > 3).",
+    "explication_quorum": "Avec RF=3, QUORUM = floor(3/2)+1 = 2 nœuds requis. Lorsque cassandra-3 tombe, 2 nœuds survivent, donc ONE (1<=2) et QUORUM (2<=2) restent disponibles tandis que ALL (3>2) échoue immédiatement (UnavailableException)."
+  }
+}
