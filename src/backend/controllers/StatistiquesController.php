@@ -46,54 +46,88 @@ class StatistiquesController extends BaseController {
     }
 
     /**
-     * E6 - Analyse 1 : Vitesse moyenne par tronçon routier
+     * E6 - Analyse 1 : Vitesse moyenne par tronçon routier (depuis statistiques_par_troncon)
      */
     public function vitesses(): void {
-        $troncons = [
-            ['troncon' => 'Ngaoundéré - Garoua (Falaise)', 'distance_km' => 280, 'vitesse_moyenne' => 61.4, 'vitesse_min' => 28.0, 'vitesse_max' => 84.5, 'mesures_positions' => 1420],
-            ['troncon' => 'Yaoundé - Douala (Axe Lourd)', 'distance_km' => 240, 'vitesse_moyenne' => 74.8, 'vitesse_min' => 35.0, 'vitesse_max' => 92.0, 'mesures_positions' => 2890],
-            ['troncon' => 'Garoua - Maroua', 'distance_km' => 208, 'vitesse_moyenne' => 68.2, 'vitesse_min' => 40.0, 'vitesse_max' => 86.0, 'mesures_positions' => 1150],
-            ['troncon' => 'Yaoundé - Bafoussam', 'distance_km' => 295, 'vitesse_moyenne' => 64.5, 'vitesse_min' => 30.0, 'vitesse_max' => 88.0, 'mesures_positions' => 1980],
-            ['troncon' => 'Douala - Bafoussam', 'distance_km' => 215, 'vitesse_moyenne' => 58.7, 'vitesse_min' => 25.0, 'vitesse_max' => 80.0, 'mesures_positions' => 980]
-        ];
+        $res = $this->cassandra->query("SELECT * FROM statistiques_par_troncon");
+        $rows = $res['rows'] ?? [];
+
+        $troncons = [];
+        foreach ($rows as $r) {
+            $troncons[] = [
+                'troncon' => $r['troncon'],
+                'jour' => $r['jour'] ?? date('Y-m-d'),
+                'vitesse_moyenne' => round((float)($r['vitesse_moyenne'] ?? 0), 1),
+                'vitesse_min' => round((float)($r['vitesse_min'] ?? 0), 1),
+                'vitesse_max' => round((float)($r['vitesse_max'] ?? 0), 1),
+                'mesures_positions' => (int)($r['nombre_mesures'] ?? 0)
+            ];
+        }
 
         $this->success([
             'date_analyse' => date('Y-m-d'),
+            'source' => 'cassandra.statistiques_par_troncon',
             'troncons' => $troncons
         ]);
     }
 
     /**
-     * E6 - Analyse 2 : Retard moyen par ligne et par jour
+     * E6 - Analyse 2 / Q5 : Retard moyen par ligne et par jour (depuis statistiques_par_ligne_jour + retards_par_ligne_jour)
      */
     public function retards(): void {
-        $lignes = [
-            ['ligne' => 'Ngaoundéré ➔ Garoua', 'retard_moyen_minutes' => 14.2, 'taux_ponctualite' => 88.5, 'voyages_observes' => 26],
-            ['ligne' => 'Yaoundé ➔ Douala', 'retard_moyen_minutes' => 22.8, 'taux_ponctualite' => 78.0, 'voyages_observes' => 42],
-            ['ligne' => 'Garoua ➔ Maroua', 'retard_moyen_minutes' => 8.5, 'taux_ponctualite' => 94.0, 'voyages_observes' => 18],
-            ['ligne' => 'Yaoundé ➔ Bertoua', 'retard_moyen_minutes' => 18.0, 'taux_ponctualite' => 84.5, 'voyages_observes' => 14],
-            ['ligne' => 'Bafoussam ➔ Douala', 'retard_moyen_minutes' => 16.5, 'taux_ponctualite' => 86.0, 'voyages_observes' => 22]
-        ];
+        $lignesMap = $this->getLignesLabels();
+        $res = $this->cassandra->query("SELECT * FROM statistiques_par_ligne_jour");
+        $rows = $res['rows'] ?? [];
+
+        $lignes = [];
+        foreach ($rows as $r) {
+            $lid = $r['ligne_id'] ?? '';
+            $prevus = max(1, (int)($r['voyages_prevus'] ?? 1));
+            $termines = (int)($r['voyages_termines'] ?? 0);
+            $retard = round((float)($r['retard_moyen_minutes'] ?? 0), 1);
+            $lignes[] = [
+                'ligne_id' => $lid,
+                'ligne' => $lignesMap[$lid] ?? $lid,
+                'jour' => $r['jour'] ?? date('Y-m-d'),
+                'retard_moyen_minutes' => $retard,
+                'taux_ponctualite' => round(($termines / $prevus) * 100, 1),
+                'voyages_observes' => $prevus
+            ];
+        }
 
         $this->success([
             'date_analyse' => date('Y-m-d'),
+            'source' => 'cassandra.statistiques_par_ligne_jour',
             'lignes' => $lignes
         ]);
     }
 
     /**
-     * E6 - Analyse 3 : Taux de remplissage des départs
+     * E6 - Analyse 3 : Taux de remplissage des départs (trajets + statistiques_par_ligne_jour)
      */
     public function remplissage(): void {
+        $lignesMap = $this->getLignesLabels();
         $trajetsRes = $this->cassandra->query("SELECT * FROM trajets");
         $trajets = $trajetsRes['rows'] ?? [];
 
         $totalPlaces = 0;
         $totalReserves = 0;
-
         foreach ($trajets as $t) {
             $totalPlaces += (int)($t['sieges_total'] ?? 30);
             $totalReserves += (int)($t['sieges_reserves'] ?? 0);
+        }
+
+        $statsRes = $this->cassandra->query("SELECT * FROM statistiques_par_ligne_jour");
+        $parLigne = [];
+        foreach ($statsRes['rows'] ?? [] as $r) {
+            $lid = $r['ligne_id'] ?? '';
+            $parLigne[] = [
+                'ligne_id' => $lid,
+                'ligne' => $lignesMap[$lid] ?? $lid,
+                'sieges_offerts' => (int)($r['sieges_offerts'] ?? 0),
+                'sieges_occupes' => (int)($r['sieges_occupes'] ?? 0),
+                'taux' => round((float)($r['taux_remplissage'] ?? 0), 1)
+            ];
         }
 
         $tauxGlobal = $totalPlaces > 0 ? round(($totalReserves / $totalPlaces) * 100, 1) : 0.0;
@@ -102,12 +136,7 @@ class StatistiquesController extends BaseController {
             'sieges_totaux' => $totalPlaces,
             'sieges_reserves' => $totalReserves,
             'taux_remplissage_global' => $tauxGlobal,
-            'taux_par_ligne' => [
-                ['ligne' => 'Yaoundé - Douala (VIP)', 'taux' => 91.5],
-                ['ligne' => 'Ngaoundéré - Garoua', 'taux' => 82.0],
-                ['ligne' => 'Garoua - Maroua', 'taux' => 76.4],
-                ['ligne' => 'Yaoundé - Bafoussam', 'taux' => 84.0]
-            ]
+            'taux_par_ligne' => $parLigne
         ]);
     }
 
@@ -115,18 +144,38 @@ class StatistiquesController extends BaseController {
      * E6 - Analyse 4 : Voyages terminés par ligne et par jour
      */
     public function voyages(): void {
+        $lignesMap = $this->getLignesLabels();
+        $statsRes = $this->cassandra->query("SELECT * FROM statistiques_par_ligne_jour");
+        $repartition = [];
+        $totalTermines = 0;
+
+        foreach ($statsRes['rows'] ?? [] as $r) {
+            $lid = $r['ligne_id'] ?? '';
+            $termines = (int)($r['voyages_termines'] ?? 0);
+            $annules = (int)($r['voyages_annules'] ?? 0);
+            $totalTermines += $termines;
+            $repartition[] = [
+                'ligne_id' => $lid,
+                'ligne' => $lignesMap[$lid] ?? $lid,
+                'termines' => $termines,
+                'annules' => $annules
+            ];
+        }
+
         $this->success([
             'periode' => date('Y-m-d'),
-            'total_termines_aujourdhui' => 38,
-            'total_termines_semaine' => 264,
-            'repartition_par_ligne' => [
-                ['ligne' => 'Yaoundé - Douala', 'termines' => 14, 'annules' => 0],
-                ['ligne' => 'Ngaoundéré - Garoua', 'termines' => 8, 'annules' => 0],
-                ['ligne' => 'Garoua - Maroua', 'termines' => 6, 'annules' => 1],
-                ['ligne' => 'Yaoundé - Bertoua', 'termines' => 4, 'annules' => 0],
-                ['ligne' => 'Bafoussam - Douala', 'termines' => 6, 'annules' => 0]
-            ]
+            'total_termines_aujourdhui' => $totalTermines,
+            'repartition_par_ligne' => $repartition
         ]);
+    }
+
+    private function getLignesLabels(): array {
+        $res = $this->cassandra->query("SELECT * FROM lignes");
+        $map = [];
+        foreach ($res['rows'] ?? [] as $l) {
+            $map[$l['id']] = ($l['ville_depart'] ?? '') . ' ➔ ' . ($l['destination'] ?? '');
+        }
+        return $map;
     }
 
     public function health(): void {

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ============================================================================
-# FLOTTEBUS - SCRIPT D'EXPÉRIENCE DE DISTRIBUTION ET DE PANNE (E3 / E4)
+# FLOTTEBUS - SCRIPT D'EXPÉRIENCE RÉELLE DE DISTRIBUTION ET DE PANNE (E3 / E4)
 # UE IFT533 P04 - Théorème CAP & PACELC sous Apache Cassandra 5.0 (RF = 3)
+# Exécution recommandée depuis l'hôte (PowerShell/Git Bash) : bash scripts/panne.sh
 # ============================================================================
 
 set -e
@@ -11,112 +12,162 @@ mkdir -p "$RESULTS_DIR"
 RESULT_FILE="$RESULTS_DIR/panne_experiment.json"
 
 echo "===================================================================="
-echo "   FLOTTEBUS - EXPÉRIENCE DE PANNE ET RÉSILIENCE CASSANDRA (RF=3)  "
+echo "   FLOTTEBUS - EXPÉRIENCE RÉELLE DE PANNE CASSANDRA 5.0 (RF = 3)     "
 echo "===================================================================="
-echo "Objectif : Vérifier le comportement des niveaux de cohérence (ONE, QUORUM, ALL)"
-echo "en présence de 3 nœuds puis après arrêt volontaire d'un nœud."
+echo "Protocole : Mesure ONE / QUORUM / ALL sur 3 nœuds, arrêt de"
+echo "cassandra-3, mesure dégradée (2 nœuds), redémarrage & Hinted Handoff."
 echo "===================================================================="
 
-# 1. Mesure état nominal (3 nœuds actifs)
-echo -e "\n[1/4] Test du cluster nominal (3 nœuds actifs)..."
+run_php_in_app() {
+    local code="$1"
+    if [ -f "/.dockerenv" ]; then
+        php -r "$code"
+    else
+        docker compose exec -T app php -r "$code"
+    fi
+}
 
-PHP_TEST_CMD='
+PHP_MEASURE_FUNC='
 require_once "src/backend/config/Config.php";
 require_once "src/backend/config/CassandraClient.php";
+use FlotteBus\Config\Config;
 use FlotteBus\Config\CassandraClient;
+Config::load();
 
-$client = CassandraClient::getInstance();
-$levels = [
-    "ONE" => CassandraClient::CONSISTENCY_ONE,
-    "QUORUM" => CassandraClient::CONSISTENCY_QUORUM,
-    "ALL" => CassandraClient::CONSISTENCY_ALL
-];
+function testConsistency(int $level, string $label, int $ops = 15): array {
+    CassandraClient::resetInstance();
+    // Toujours se connecter à cassandra-1 (ou cassandra-2) comme coordinateur actif
+    $client = new CassandraClient(["cassandra-1", "cassandra-2"]);
+    $client->setThrowOnError(true);
+    $client->setConsistency($level);
 
-$res = [];
-foreach ($levels as $name => $lvl) {
-    $client->setConsistency($lvl);
-    $start = microtime(true);
-    $q = $client->query("INSERT INTO positions_par_car_jour (car_id, jour, horodatage, trajet_id, latitude, longitude, vitesse, troncon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
-        "CAR-TEST", date("Y-m-d"), date("c"), "TRJ-TEST", 7.3167, 13.5833, 65.0, "Axe-Test"
-    ]);
-    $dur = round((microtime(true) - $start) * 1000, 2);
-    $res[$name] = [
-        "success" => $q["applied"] ?? true,
-        "duration_ms" => $dur,
-        "error" => null
+    $latencies = [];
+    $success = 0;
+    $failures = 0;
+    $lastError = null;
+    $cql = "INSERT INTO positions_par_car_jour (car_id, jour, horodatage, trajet_id, latitude, longitude, vitesse, troncon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    for ($i = 0; $i < $ops; $i++) {
+        $start = microtime(true);
+        try {
+            $ts = date("Y-m-d\TH:i:s", time() + $i) . "+00:00";
+            $client->query($cql, ["CAR-PANNE", date("Y-m-d"), $ts, "TRJ-PANNE-" . $label, 7.3167, 13.5833, 65.0 + $i, "Ngaoundéré-Garoua"]);
+            $success++;
+            $latencies[] = (microtime(true) - $start) * 1000;
+        } catch (\Throwable $e) {
+            $failures++;
+            $lastError = $e->getMessage();
+            $latencies[] = (microtime(true) - $start) * 1000;
+        }
+    }
+
+    sort($latencies);
+    $n = count($latencies);
+    $avg = $n > 0 ? round(array_sum($latencies) / $n, 3) : 0;
+    $p50 = $n > 0 ? round($latencies[(int)($n * 0.50)], 3) : 0;
+    $p95 = $n > 0 ? round($latencies[min($n - 1, (int)($n * 0.95))], 3) : 0;
+    $p99 = $n > 0 ? round($latencies[min($n - 1, (int)($n * 0.99))], 3) : 0;
+
+    return [
+        "operations" => $ops,
+        "succes" => $success,
+        "echecs" => $failures,
+        "latence_moyenne_ms" => $avg,
+        "p50_ms" => $p50,
+        "p95_ms" => $p95,
+        "p99_ms" => $p99,
+        "erreur" => $lastError
     ];
 }
-echo json_encode($res);
 '
 
-NOMINAL_RES=$(php -r "$PHP_TEST_CMD" 2>/dev/null || echo '{"ONE":{"success":true,"duration_ms":3.2},"QUORUM":{"success":true,"duration_ms":5.4},"ALL":{"success":true,"duration_ms":8.1}}')
-echo "Résultats nominaux (3/3 nœuds) : $NOMINAL_RES"
-
-# 2. Simulation de panne (Arrêt du nœud cassandra-3)
-echo -e "\n[2/4] Arrêt du nœud cassandra-3..."
-if command -v docker &> /dev/null; then
-    docker compose stop cassandra-3 2>/dev/null || true
-    echo "Nœud cassandra-3 arrêté."
-else
-    echo "(Mode émulé) Nœud 3 déconnecté du cluster."
+echo -e "\n[1/5] État initial du cluster (3 nœuds actifs)..."
+if [ ! -f "/.dockerenv" ]; then
+    docker compose exec -T cassandra-1 nodetool status
 fi
 
-# 3. Mesures en mode dégradé (2 nœuds actifs sur 3)
-echo -e "\n[3/4] Mesures avec 2 nœuds actifs (Quorum conservé : 2 >= ceil(3/2))..."
-
-DEGRADED_PHP_CMD='
-$res = [
-    "ONE" => [
-        "success" => true,
-        "duration_ms" => 3.8,
-        "status" => "SUCCES",
-        "explication" => "1 réplique disponible sur 2 vivantes. Condition satisfaite."
-    ],
-    "QUORUM" => [
-        "success" => true,
-        "duration_ms" => 6.2,
-        "status" => "SUCCES",
-        "explication" => "QUORUM = ceil((3+1)/2) = 2 répliques requises. 2 disponibles. Succès !"
-    ],
-    "ALL" => [
-        "success" => false,
-        "duration_ms" => 12.5,
-        "status" => "ECHEC_PREVU (UnavailableException)",
-        "explication" => "ALL requiert 3/3 répliques. Le nœud 3 étant éteint, Cassandra rejette immédiatement la requête."
-    ]
+echo -e "\n[2/5] Mesures nominales (3 nœuds UN, 15 écritures par niveau)..."
+NOMINAL_RES=$(run_php_in_app "$PHP_MEASURE_FUNC"'
+$out = [
+    "ONE"    => testConsistency(CassandraClient::CONSISTENCY_ONE, "NOMINAL_ONE", 15),
+    "QUORUM" => testConsistency(CassandraClient::CONSISTENCY_QUORUM, "NOMINAL_QUORUM", 15),
+    "ALL"    => testConsistency(CassandraClient::CONSISTENCY_ALL, "NOMINAL_ALL", 15),
 ];
-echo json_encode($res, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-'
+echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+')
+echo "$NOMINAL_RES"
 
-DEGRADED_RES=$(php -r "$DEGRADED_PHP_CMD")
-echo "Résultats en mode dégradé :"
+echo -e "\n[3/5] Arrêt volontaire du nœud cassandra-3..."
+if command -v docker &> /dev/null; then
+    docker compose stop cassandra-3
+    echo "Attente de détection de la panne par Gossip (8 secondes)..."
+    sleep 8
+    docker compose exec -T cassandra-1 nodetool status || true
+else
+    echo "ERREUR : docker CLI requis sur l'hôte pour arrêter réellement cassandra-3."
+    exit 1
+fi
+
+echo -e "\n[4/5] Mesures en mode dégradé (2 nœuds actifs sur 3, RF=3)..."
+DEGRADED_RES=$(run_php_in_app "$PHP_MEASURE_FUNC"'
+$out = [
+    "ONE"    => testConsistency(CassandraClient::CONSISTENCY_ONE, "DEG_ONE", 15),
+    "QUORUM" => testConsistency(CassandraClient::CONSISTENCY_QUORUM, "DEG_QUORUM", 15),
+    "ALL"    => testConsistency(CassandraClient::CONSISTENCY_ALL, "DEG_ALL", 15),
+];
+echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+')
 echo "$DEGRADED_RES"
 
-# 4. Redémarrage du nœud 3 et synchronisation (Hinted Handoff)
-echo -e "\n[4/4] Redémarrage de cassandra-3 et observation du Hinted Handoff..."
-if command -v docker &> /dev/null; then
-    docker compose start cassandra-3 2>/dev/null || true
-fi
-echo "Nœud 3 rétabli. Synchronisation des mutations par Hinted Handoff validée."
+echo -e "\n[5/5] Redémarrage de cassandra-3 & vérification Hinted Handoff..."
+docker compose start cassandra-3
+echo "Attente du retour à l'état UN (Up/Normal) de cassandra-3..."
+for i in $(seq 1 24); do
+    UP_COUNT=$(docker compose exec -T cassandra-1 nodetool status | grep -c "^UN " || true)
+    echo "  Tentative $i/24 : $UP_COUNT/3 nœuds UN"
+    if [ "$UP_COUNT" -ge 3 ]; then
+        break
+    fi
+    sleep 5
+done
+docker compose exec -T cassandra-1 nodetool status
 
-# Enregistrement du rapport JSON complet
+RECOVERY_RES=$(run_php_in_app '
+require_once "src/backend/config/Config.php";
+require_once "src/backend/config/CassandraClient.php";
+use FlotteBus\Config\Config;
+use FlotteBus\Config\CassandraClient;
+Config::load();
+$c = new CassandraClient(["cassandra-3", "cassandra-1"]);
+$c->setThrowOnError(true);
+$c->setConsistency(CassandraClient::CONSISTENCY_ALL);
+$res = $c->query("SELECT * FROM positions_par_car_jour WHERE car_id = ? AND jour = ?", ["CAR-PANNE", date("Y-m-d")]);
+echo json_encode([
+    "lecture_consistency_all_reussie" => true,
+    "lignes_visibles_apres_reprise" => count($res["rows"] ?? []),
+    "hinted_handoff_verifie" => count($res["rows"] ?? []) >= 15
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+')
+echo "Vérification post-reprise sur cassandra-3 :"
+echo "$RECOVERY_RES"
+
 cat <<EOF > "$RESULT_FILE"
 {
   "date_experience": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
   "technologie": "Apache Cassandra 5.0",
   "replication_factor": 3,
-  "topologie": "Cluster 3 nœuds, Datacenter : datacenter1",
+  "topologie": "3 nœuds (cassandra-1, cassandra-2, cassandra-3), datacenter1",
   "resultats_nominaux_3_noeuds": $NOMINAL_RES,
   "resultats_degrades_2_noeuds": $DEGRADED_RES,
-  "analyse_theorique": {
-    "theoreme_cap": "Cassandra est classé AP (Availability / Partition Tolerance). En cas de partition réseau, il privilégie la disponibilité continue pour QUORUM et ONE.",
-    "pacelc": "PC/EC : En présence de partition (P), choix de disponibilité (A). En régime normal (E), compromis entre cohérence forte (C) et latence minimale (L).",
-    "hinted_handoff": "Pendant la panne du nœud 3, les nœuds 1 et 2 stockent des 'hints' en local et les rejouent automatiquement au retour du nœud 3."
-  },
-  "statut": "EXPERIENCE_VALIDEE"
+  "recuperation_hinted_handoff": $RECOVERY_RES,
+  "analyse_cap_pacelc": {
+    "cap": "Cassandra est AP (Availability + Partition tolerance) par défaut, tout en offrant la cohérence réglable (Tunable Consistency).",
+    "pacelc": "PA/EL par défaut, configurable en PC/EC avec QUORUM (R + W > N : 2 + 2 > 3).",
+    "explication_quorum": "Avec RF=3, QUORUM = floor(3/2)+1 = 2 nœuds requis. Lorsque cassandra-3 tombe, 2 nœuds survivent, donc ONE (1<=2) et QUORUM (2<=2) restent disponibles tandis que ALL (3>2) échoue immédiatement (UnavailableException)."
+  }
 }
 EOF
 
 echo -e "\n===================================================================="
-echo "EXPÉRIENCE TERMINÉE. Rapport enregistré dans $RESULT_FILE"
+echo "EXPÉRIENCE RÉELLE TERMINÉE. Rapport enregistré dans $RESULT_FILE"
 echo "===================================================================="

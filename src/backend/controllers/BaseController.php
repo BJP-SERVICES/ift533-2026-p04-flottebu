@@ -3,10 +3,14 @@ namespace FlotteBus\Controllers;
 
 abstract class BaseController {
     protected function json(mixed $data, int $statusCode = 200): void {
-        http_response_code($statusCode);
-        header('Content-Type: application/json; charset=utf-8');
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            http_response_code($statusCode);
+            header('Content-Type: application/json; charset=utf-8');
+        }
         echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        exit;
+        if (PHP_SAPI !== 'cli') {
+            exit;
+        }
     }
 
     protected function getJsonBody(): array {
@@ -22,6 +26,9 @@ abstract class BaseController {
             'success' => false,
             'error' => $message
         ], $extra), $statusCode);
+        if (PHP_SAPI === 'cli') {
+            throw new \RuntimeException($message, $statusCode);
+        }
     }
 
     protected function success(mixed $data = null, string $message = 'Opération réussie', int $statusCode = 200): void {

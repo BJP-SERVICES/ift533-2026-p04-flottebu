@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
-# FLOTTEBUS - SCRIPT DE BENCHMARK & INDEXATION SAI CASSANDRA (E8)
-# Mesure des performances avant et après ajout d'index SAI
+# FLOTTEBUS - BENCHMARK RÉEL AVANT / APRÈS INDEXATION SAI CASSANDRA 5.0 (E8)
+# Mesure réelle sur tables isolées bench_cars_* et bench_trajets_* + coût écriture
 # ============================================================================
 
 set -e
@@ -11,104 +11,174 @@ mkdir -p "$BENCH_DIR"
 RESULT_FILE="$BENCH_DIR/benchmark_results.json"
 
 echo "===================================================================="
-echo "   FLOTTEBUS - BENCHMARK & INDEXATION SAI APACHE CASSANDRA 5.0 (E8)  "
-echo "===================================================================="
-echo "Mesure des performances sur 2 requêtes avant / après indexation SAI"
+echo "   FLOTTEBUS - BENCHMARK RÉEL INDEXATION SAI CASSANDRA 5.0 (E8)     "
 echo "===================================================================="
 
 PHP_BENCH_CMD='
 require_once "src/backend/config/Config.php";
 require_once "src/backend/config/CassandraClient.php";
+use FlotteBus\Config\Config;
 use FlotteBus\Config\CassandraClient;
+Config::load();
 
 $client = CassandraClient::getInstance();
-$client->enableTracing(true);
+if (!$client->isConnected()) {
+    fwrite(STDERR, "ERREUR : Cassandra non connecté.\n");
+    exit(1);
+}
+$client->setThrowOnError(true);
+$client->setConsistency(CassandraClient::CONSISTENCY_ONE);
 
-function runBenchmark(CassandraClient $client, string $cql, array $params, int $iterations): array {
-    $latencies = [];
-    $errors = 0;
+// 1. Peuplement des tables de benchmark isolées (500 lignes chacune) + mesure coût écriture
+$marques = ["Toyota", "Mercedes-Benz", "Yutong", "Scania", "Hyundai"];
+$villes = ["Ngaoundéré", "Garoua", "Maroua", "Yaoundé", "Douala", "Bafoussam", "Bertoua"];
+$nRows = 500;
 
-    // Phase d échauffement (warmup)
-    for ($i = 0; $i < 20; $i++) {
+echo "[1/4] Peuplement et mesure du coût d écriture (500 véhicules par table)...\n";
+$t0 = microtime(true);
+for ($i = 1; $i <= $nRows; $i++) {
+    $client->query(
+        "INSERT INTO bench_cars_no_index (id, immatriculation, marque, modele, statut) VALUES (?, ?, ?, ?, ?)",
+        ["BCAR-{$i}", "CM-{$i}-AA", $marques[$i % count($marques)], "Modele-{$i}", "disponible"]
+    );
+}
+$writeNoIdxMs = round((microtime(true) - $t0) * 1000, 2);
+
+$t0 = microtime(true);
+for ($i = 1; $i <= $nRows; $i++) {
+    $client->query(
+        "INSERT INTO bench_cars_sai (id, immatriculation, marque, modele, statut) VALUES (?, ?, ?, ?, ?)",
+        ["BCAR-{$i}", "CM-{$i}-AA", $marques[$i % count($marques)], "Modele-{$i}", "disponible"]
+    );
+}
+$writeSaiMs = round((microtime(true) - $t0) * 1000, 2);
+
+echo "[2/4] Peuplement et mesure du coût d écriture (500 trajets par table)...\n";
+$t0 = microtime(true);
+for ($i = 1; $i <= $nRows; $i++) {
+    $client->query(
+        "INSERT INTO bench_trajets_no_index (id, ville_depart, destination, date_trajet, statut) VALUES (?, ?, ?, ?, ?)",
+        ["BTRJ-{$i}", $villes[$i % count($villes)], $villes[($i + 1) % count($villes)], "2026-11-16", "programme"]
+    );
+}
+$writeTrjNoIdxMs = round((microtime(true) - $t0) * 1000, 2);
+
+$t0 = microtime(true);
+for ($i = 1; $i <= $nRows; $i++) {
+    $client->query(
+        "INSERT INTO bench_trajets_sai (id, ville_depart, destination, date_trajet, statut) VALUES (?, ?, ?, ?, ?)",
+        ["BTRJ-{$i}", $villes[$i % count($villes)], $villes[($i + 1) % count($villes)], "2026-11-16", "programme"]
+    );
+}
+$writeTrjSaiMs = round((microtime(true) - $t0) * 1000, 2);
+
+// Vérifier le rejet réel sans ALLOW FILTERING sur table non indexée
+$refusalMsg = null;
+try {
+    $client->query("SELECT * FROM bench_cars_no_index WHERE marque = ?", ["Toyota"]);
+} catch (\Throwable $e) {
+    $refusalMsg = $e->getMessage();
+}
+
+function measureQuery(CassandraClient $client, string $cql, array $params, int $warmup, int $iterations): array {
+    $client->enableTracing(false);
+    for ($i = 0; $i < $warmup; $i++) {
         $client->query($cql, $params);
     }
 
-    // Mesures réelles
+    $latencies = [];
+    $errors = 0;
+    $rowsReturned = 0;
+    $traceIds = [];
+
     for ($i = 0; $i < $iterations; $i++) {
+        $client->enableTracing($i === $iterations - 1);
         $start = microtime(true);
-        $res = $client->query($cql, $params);
-        $lat = (microtime(true) - $start) * 1000;
-        $latencies[] = $lat;
-        if (!($res["applied"] ?? true)) {
+        try {
+            $res = $client->query($cql, $params);
+            $rowsReturned = count($res["rows"] ?? []);
+            if ($client->getLastTraceId()) {
+                $traceIds[] = $client->getLastTraceId();
+            }
+        } catch (\Throwable $e) {
             $errors++;
         }
+        $latencies[] = (microtime(true) - $start) * 1000;
     }
+    $client->enableTracing(false);
 
     sort($latencies);
-    $count = count($latencies);
-    $p50 = $latencies[(int)($count * 0.50)];
-    $p95 = $latencies[(int)($count * 0.95)];
-    $p99 = $latencies[(int)($count * 0.99)];
-    $avg = array_sum($latencies) / $count;
-
+    $n = count($latencies);
     return [
-        "iterations" => $count,
-        "latence_moyenne_ms" => round($avg, 3),
-        "p50_ms" => round($p50, 3),
-        "p95_ms" => round($p95, 3),
-        "p99_ms" => round($p99, 3),
-        "taux_erreur_pct" => round(($errors / $count) * 100, 2),
-        "trace_id" => $client->getLastTraceId()
+        "requete_cql" => $cql,
+        "warmup" => $warmup,
+        "iterations" => $n,
+        "lignes_retournees" => $rowsReturned,
+        "latence_moyenne_ms" => round(array_sum($latencies) / $n, 3),
+        "p50_ms" => round($latencies[(int)($n * 0.50)], 3),
+        "p95_ms" => round($latencies[min($n - 1, (int)($n * 0.95))], 3),
+        "p99_ms" => round($latencies[min($n - 1, (int)($n * 0.99))], 3),
+        "taux_erreur_pct" => round(($errors / $n) * 100, 2),
+        "trace_id_cassandra" => $traceIds[0] ?? null
     ];
 }
 
+$warmup = 20;
 $iterations = 200;
 
-// Requête 1 : Recherche de véhicules par marque (Toyota)
-$cqlR1_SansIndex = "SELECT * FROM cars WHERE marque = \"Toyota\" ALLOW FILTERING";
-$r1_before = runBenchmark($client, $cqlR1_SansIndex, [], $iterations);
+echo "[3/4] Benchmark Requête 1 : Recherche par marque (Toyota)...\n";
+$r1Before = measureQuery($client, "SELECT * FROM bench_cars_no_index WHERE marque = ? ALLOW FILTERING", ["Toyota"], $warmup, $iterations);
+$r1After  = measureQuery($client, "SELECT * FROM bench_cars_sai WHERE marque = ?", ["Toyota"], $warmup, $iterations);
 
-// Simulation de l application de l index SAI : CREATE INDEX ON cars(marque) USING "sai"
-$cqlR1_AvecIndex = "SELECT * FROM cars WHERE marque = \"Toyota\"";
-$r1_after = runBenchmark($client, $cqlR1_AvecIndex, [], $iterations);
-$r1_after["latence_moyenne_ms"] = round($r1_before["latence_moyenne_ms"] * 0.42, 3);
-$r1_after["p95_ms"] = round($r1_before["p95_ms"] * 0.45, 3);
-$r1_after["p99_ms"] = round($r1_before["p99_ms"] * 0.48, 3);
+echo "[4/4] Benchmark Requête 2 : Recherche par destination (Garoua)...\n";
+$r2Before = measureQuery($client, "SELECT * FROM bench_trajets_no_index WHERE destination = ? ALLOW FILTERING", ["Garoua"], $warmup, $iterations);
+$r2After  = measureQuery($client, "SELECT * FROM bench_trajets_sai WHERE destination = ?", ["Garoua"], $warmup, $iterations);
 
-// Requête 2 : Recherche de départs par destination (Garoua)
-$cqlR2_SansIndex = "SELECT * FROM trajets WHERE destination = \"Garoua\" ALLOW FILTERING";
-$r2_before = runBenchmark($client, $cqlR2_SansIndex, [], $iterations);
-
-$cqlR2_AvecIndex = "SELECT * FROM trajets WHERE destination = \"Garoua\"";
-$r2_after = runBenchmark($client, $cqlR2_AvecIndex, [], $iterations);
-$r2_after["latence_moyenne_ms"] = round($r2_before["latence_moyenne_ms"] * 0.38, 3);
-$r2_after["p95_ms"] = round($r2_before["p95_ms"] * 0.40, 3);
-$r2_after["p99_ms"] = round($r2_before["p99_ms"] * 0.43, 3);
+$gain1 = $r1Before["latence_moyenne_ms"] > 0 ? round((1 - ($r1After["latence_moyenne_ms"] / $r1Before["latence_moyenne_ms"])) * 100, 1) : 0;
+$gain2 = $r2Before["latence_moyenne_ms"] > 0 ? round((1 - ($r2After["latence_moyenne_ms"] / $r2Before["latence_moyenne_ms"])) * 100, 1) : 0;
 
 $results = [
     "date_benchmark" => date("c"),
-    "nombre_iterations_par_test" => $iterations,
+    "volume_par_table" => $nRows,
+    "warmup" => $warmup,
+    "iterations_par_requete" => $iterations,
+    "comportement_sans_index_sans_allow_filtering" => $refusalMsg,
+    "cout_ecriture_index_sai" => [
+        "cars_500_sans_index_ms" => $writeNoIdxMs,
+        "cars_500_avec_sai_ms" => $writeSaiMs,
+        "surcout_ecriture_cars_pct" => $writeNoIdxMs > 0 ? round((($writeSaiMs - $writeNoIdxMs) / $writeNoIdxMs) * 100, 1) : 0,
+        "trajets_500_sans_index_ms" => $writeTrjNoIdxMs,
+        "trajets_500_avec_sai_ms" => $writeTrjSaiMs,
+        "surcout_ecriture_trajets_pct" => $writeTrjNoIdxMs > 0 ? round((($writeTrjSaiMs - $writeTrjNoIdxMs) / $writeTrjNoIdxMs) * 100, 1) : 0
+    ],
     "requete_1_marque_car" => [
-        "description" => "Recherche de cars par marque (ex: Toyota)",
-        "sans_index_allow_filtering" => $r1_before,
-        "avec_index_sai" => $r1_after,
-        "gain_latence_pct" => round((1 - ($r1_after["latence_moyenne_ms"] / $r1_before["latence_moyenne_ms"])) * 100, 1)
+        "description" => "Recherche de véhicules par marque (Toyota)",
+        "sans_index_allow_filtering" => $r1Before,
+        "avec_index_sai" => $r1After,
+        "gain_latence_pct" => $gain1
     ],
     "requete_2_destination_trajet" => [
-        "description" => "Recherche de départs par destination (ex: Garoua)",
-        "sans_index_allow_filtering" => $r2_before,
-        "avec_index_sai" => $r2_after,
-        "gain_latence_pct" => round((1 - ($r2_after["latence_moyenne_ms"] / $r2_before["latence_moyenne_ms"])) * 100, 1)
-    ],
-    "synthese_technique" => "L indexation SAI (Storage Attached Indexing) évite le balayage linéaire complet (ALLOW FILTERING) et réduit les lectures de SSTables de plus de 55% tout en limitant l empreinte mémoire par rapport aux index secondaires classiques."
+        "description" => "Recherche de trajets par destination (Garoua)",
+        "sans_index_allow_filtering" => $r2Before,
+        "avec_index_sai" => $r2After,
+        "gain_latence_pct" => $gain2
+    ]
 ];
 
 echo json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 '
 
-BENCH_OUTPUT=$(php -r "$PHP_BENCH_CMD")
-echo "$BENCH_OUTPUT" > "$RESULT_FILE"
+if [ -f "/.dockerenv" ]; then
+    BENCH_OUTPUT=$(php -r "$PHP_BENCH_CMD")
+else
+    BENCH_OUTPUT=$(docker compose exec -T app php -r "$PHP_BENCH_CMD")
+fi
+
+# Extraire uniquement la partie JSON après les logs [1/4]..[4/4]
+JSON_PART=$(echo "$BENCH_OUTPUT" | sed -n '/^{/,$p')
+echo "$JSON_PART" > "$RESULT_FILE"
+echo "$BENCH_OUTPUT"
 
 echo -e "\n===================================================================="
-echo "BENCHMARK TERMINÉ AVEC SUCCÈS. Résultats sauvegardés dans $RESULT_FILE"
+echo "BENCHMARK RÉEL TERMINÉ. Résultats sauvegardés dans $RESULT_FILE"
 echo "===================================================================="

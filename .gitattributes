@@ -1,0 +1,5 @@
+# Normalisation des fins de ligne pour compatibilité Windows/Docker/Linux
+* text=auto
+*.sh text eol=lf
+*.cql text eol=lf
+*.php text eol=lf

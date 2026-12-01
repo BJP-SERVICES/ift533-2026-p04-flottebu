@@ -109,26 +109,31 @@ echo -e "\n[Étape 6/9] Q4 / F4 / E5 : Test de réservation concurrente (Transac
 php -r '
 require_once "src/backend/config/Config.php";
 require_once "src/backend/config/CassandraClient.php";
+use FlotteBus\Config\Config;
 use FlotteBus\Config\CassandraClient;
+Config::load();
 
 $c = CassandraClient::getInstance();
 $departId = "TRJ-001";
 $siegeTest = 15;
 
+// Nettoyer le siège 15 avant la démonstration pour reproductibilité
+$c->query("DELETE FROM reservations_par_depart WHERE depart_id = ? AND siege = ?", [$departId, $siegeTest]);
+
 echo "Scénario : Deux voyageurs tentent de réserver SIMULTANÉMENT le siège N° {$siegeTest} du départ {$departId}...\n";
 
 // Demande 1 (Voyageur A)
 $cql = "INSERT INTO reservations_par_depart (depart_id, siege, reservation_id, voyageur_id, date_reservation, statut) VALUES (?, ?, ?, ?, ?, ?) IF NOT EXISTS";
-$res1 = $c->query($cql, [$departId, $siegeTest, "res-uuid-1", "VOY-A", date("c"), "confirmee"]);
+$res1 = $c->query($cql, [$departId, $siegeTest, "22222222-2222-4222-8222-000000000001", "VOY-A", date("c"), "confirmee"]);
 
-if ($res1["applied"] ?? true) {
+if ($res1["applied"] ?? false) {
     echo " -> Demande 1 (Voyageur A) : [APPLIED=TRUE] Réservation acceptée avec succès (Code 201 Created)\n";
 } else {
     echo " -> Demande 1 : Échec inattendu\n";
 }
 
 // Demande 2 simultanée (Voyageur B sur le même siège)
-$res2 = $c->query($cql, [$departId, $siegeTest, "res-uuid-2", "VOY-B", date("c"), "confirmee"]);
+$res2 = $c->query($cql, [$departId, $siegeTest, "22222222-2222-4222-8222-000000000002", "VOY-B", date("c"), "confirmee"]);
 
 if (!($res2["applied"] ?? true)) {
     echo " -> Demande 2 (Voyageur B) : [APPLIED=FALSE] Conflit détecté par consensus Paxos ! Réservation rejetée (Code 409 Conflict)\n";
@@ -141,46 +146,52 @@ if (!($res2["applied"] ?? true)) {
 # 7. Fonctionnalité F5 : Calcul de l'ETA
 echo -e "\n[Étape 7/9] F5 : Calcul de l'heure d'arrivée estimée (ETA) sur Ngaoundéré ➔ Garoua..."
 php -r '
+require_once "src/backend/config/Config.php";
+require_once "src/backend/config/CassandraClient.php";
+require_once "src/backend/config/RedisClient.php";
 require_once "src/backend/controllers/BaseController.php";
 require_once "src/backend/controllers/GpsController.php";
+use FlotteBus\Config\Config;
 use FlotteBus\Controllers\GpsController;
+Config::load();
 
 $gps = new GpsController();
-$ref = new \ReflectionClass($gps);
-$method = $ref->getMethod("eta");
-$method->setAccessible(true);
-
 $_GET["trajet_id"] = "TRJ-001";
 ob_start();
 $gps->eta(["id" => "CAR-002"]);
 $out = ob_get_clean();
 $data = json_decode($out, true)["data"] ?? [];
 
-echo "Destination : {$data["destination"]}\n";
-echo "Distance restante : {$data["distance_restante_km"]} km\n";
-echo "Durée estimée : ~{$data["duree_restante_minutes"]} minutes\n";
-echo "Heure estimée d arrivée : {$data["eta_heure"]}\n";
+echo "Destination : " . ($data["destination"] ?? "N/A") . "\n";
+echo "Distance restante : " . ($data["distance_restante_km"] ?? "N/A") . " km\n";
+echo "Durée estimée : ~" . ($data["duree_restante_minutes"] ?? "N/A") . " minutes\n";
+echo "Heure estimée d arrivée : " . ($data["eta_heure"] ?? "N/A") . "\n";
 '
 
 # 8. Traitements analytiques E6
 echo -e "\n[Étape 8/9] E6 : Traitements analytiques NoSQL (Vitesses, Retards, Remplissage)..."
 php -r '
+require_once "src/backend/config/Config.php";
+require_once "src/backend/config/CassandraClient.php";
+require_once "src/backend/config/RedisClient.php";
 require_once "src/backend/controllers/BaseController.php";
 require_once "src/backend/controllers/StatistiquesController.php";
+use FlotteBus\Config\Config;
 use FlotteBus\Controllers\StatistiquesController;
+Config::load();
 
 $ctrl = new StatistiquesController();
 
 // Analyse 1 : Vitesses par tronçon
 ob_start(); $ctrl->vitesses(); $vOut = json_decode(ob_get_clean(), true)["data"]["troncons"] ?? [];
 echo "Analyse 1 - Vitesses moyennes par tronçon :\n";
-foreach (array_slice($vOut, 0, 2) as $t) {
+foreach (array_slice($vOut, 0, 3) as $t) {
     echo "  * {$t["troncon"]} : {$t["vitesse_moyenne"]} km/h (Max: {$t["vitesse_max"]} km/h)\n";
 }
 
 // Analyse 3 : Remplissage
 ob_start(); $ctrl->remplissage(); $rOut = json_decode(ob_get_clean(), true)["data"] ?? [];
-echo "Analyse 3 - Taux de remplissage global : {$rOut["taux_remplissage_global"]}%\n";
+echo "Analyse 3 - Taux de remplissage global : " . ($rOut["taux_remplissage_global"] ?? 0) . "%\n";
 '
 
 # 9. Conclusion

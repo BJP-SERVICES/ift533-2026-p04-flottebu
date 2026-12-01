@@ -1,24 +1,35 @@
-# Dépendances Composer
+# Dépendances & environnements virtuels
 /vendor/
 composer.lock
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.phpunit.result.cache
 
-# Environnement et Secrets
+# Environnement, mots de passe et secrets
 .env
 .env.local
+*.key
+*.pem
+*secret*
 
-# Données volumineuses (ne pas versionner les 5M de positions brutes)
+# Données volumineuses générées (ne pas versionner les 5M de positions)
 results/generated_data/
+data/generated/
 *.dump
 *.tar.gz
-data/generated/
+*.csv.gz
 
-# Logs et runtime
+# Logs, caches et runtime
 *.log
+*.cache
 docker-volumes/
 var/
 data/cassandra_store.json
 
-# Fichiers système
+# Fichiers système & IDE
 .DS_Store
 Thumbs.db
 desktop.ini

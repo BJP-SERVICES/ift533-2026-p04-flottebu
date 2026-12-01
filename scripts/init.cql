@@ -284,3 +284,50 @@ CREATE TABLE IF NOT EXISTS agregats_horaires_car (
     nombre_positions int,
     PRIMARY KEY ((car_id, jour), heure)
 ) WITH CLUSTERING ORDER BY (heure ASC);
+
+-- ============================================================================
+-- INDEXATION SAI (STORAGE ATTACHED INDEX) CASSANDRA 5.0 (E8)
+-- ============================================================================
+CREATE CUSTOM INDEX IF NOT EXISTS idx_cars_marque ON cars (marque) USING 'StorageAttachedIndex';
+CREATE CUSTOM INDEX IF NOT EXISTS idx_cars_statut ON cars (statut) USING 'StorageAttachedIndex';
+CREATE CUSTOM INDEX IF NOT EXISTS idx_chauffeurs_matricule ON chauffeurs (matricule) USING 'StorageAttachedIndex';
+CREATE CUSTOM INDEX IF NOT EXISTS idx_admin_username ON administrateurs (username) USING 'StorageAttachedIndex';
+CREATE CUSTOM INDEX IF NOT EXISTS idx_trajets_chauffeur ON trajets (chauffeur_id) USING 'StorageAttachedIndex';
+CREATE CUSTOM INDEX IF NOT EXISTS idx_trajets_destination ON trajets (destination) USING 'StorageAttachedIndex';
+
+-- ============================================================================
+-- TABLES ISOLÉES POUR BENCHMARK COMPARATIF (SANS INDEX vs AVEC SAI) (E8)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS bench_cars_no_index (
+    id text PRIMARY KEY,
+    immatriculation text,
+    marque text,
+    modele text,
+    statut text
+);
+
+CREATE TABLE IF NOT EXISTS bench_cars_sai (
+    id text PRIMARY KEY,
+    immatriculation text,
+    marque text,
+    modele text,
+    statut text
+);
+CREATE CUSTOM INDEX IF NOT EXISTS idx_bench_cars_marque ON bench_cars_sai (marque) USING 'StorageAttachedIndex';
+
+CREATE TABLE IF NOT EXISTS bench_trajets_no_index (
+    id text PRIMARY KEY,
+    ville_depart text,
+    destination text,
+    date_trajet date,
+    statut text
+);
+
+CREATE TABLE IF NOT EXISTS bench_trajets_sai (
+    id text PRIMARY KEY,
+    ville_depart text,
+    destination text,
+    date_trajet date,
+    statut text
+);
+CREATE CUSTOM INDEX IF NOT EXISTS idx_bench_trajets_dest ON bench_trajets_sai (destination) USING 'StorageAttachedIndex';
