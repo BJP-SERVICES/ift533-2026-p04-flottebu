@@ -322,11 +322,11 @@ html_doc = f"""<!DOCTYPE html>
 
   <div class="cover-box">
     <p><strong>Binôme P04 :</strong></p>
-    <p>• Étudiant 1 : <em>[Nom et Prénom à compléter]</em> — Matricule : <em>[À compléter]</em></p>
-    <p>• Étudiant 2 : <em>[Nom et Prénom à compléter]</em> — Matricule : <em>[À compléter]</em></p>
+    <p>• Étudiant 1 : <strong>BIYOGMAM JAMES PHILIPPE</strong> — Matricule : <code>24GLO16IU</code></p>
+    <p>• Étudiant 2 : <strong>DAYA KPAO PRISCILLE URSUELLA</strong> — Matricule : <code>24GLO18IU</code></p>
     <hr style="border:none;border-top:1px solid #E2E8F0;margin:8px 0;">
-    <p><strong>Enseignant responsable :</strong> <em>[Nom de l'enseignant UE IFT533 à compléter]</em></p>
-    <p><strong>Dépôt officiel :</strong> <code>https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus</code></p>
+    <p><strong>Enseignant responsable :</strong> Équipe Pédagogique UE IFT533 — IUT de Ngaoundéré</p>
+    <p><strong>Dépôt GitHub :</strong> <code>https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu</code></p>
     <p><strong>Date de remise :</strong> Décembre 2026</p>
   </div>
 </div>
@@ -720,9 +720,9 @@ Le script <code>data/generate.php</code> utilise une graine fixe (<code>seed = 4
 <div class="page-break"></div>
 <h1>13. Guide de reproduction et procédure de test croisé</h1>
 <h2>13.1 Déploiement complet en 5 commandes maximum (E12)</h2>
-<pre><code># 1. Cloner le dépôt officiel
-git clone https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus.git
-cd ift533-2026-p04-flottebus
+<pre><code># 1. Cloner le dépôt du projet
+git clone https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu.git
+cd ift533-2026-p04-flottebu
 
 # 2. Créer la configuration d'environnement sans exposer de secrets dans Git
 cp .env.example .env

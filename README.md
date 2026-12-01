@@ -3,7 +3,7 @@
 **Projet Académique P04 — UE IFT533 : Bases de Données Non Structurées (NoSQL)**  
 *Licence 3 Génie Logiciel (GL3) — Institut Universitaire de Technologie (IUT), Université de Ngaoundéré*  
 *Année Académique : 2025 – 2026*  
-*Dépôt officiel : [https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus](https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus)*
+*Dépôt GitHub du projet : [https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu](https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu)*
 
 ---
 
@@ -25,8 +25,8 @@ Le système couvre six corridors nationaux majeurs :
 
 | Membre | Nom & Prénom | Matricule | Parcours |
 |---|---|---|---|
-| Membre 1 | *À compléter avant dépôt final* | *À compléter* | L3 Génie Logiciel — IUT Ngaoundéré |
-| Membre 2 | *À compléter avant dépôt final* | *À compléter* | L3 Génie Logiciel — IUT Ngaoundéré |
+| Membre 1 | **BIYOGMAM JAMES PHILIPPE** | `24GLO16IU` | L3 Génie Logiciel — IUT Ngaoundéré |
+| Membre 2 | **DAYA KPAO PRISCILLE URSUELLA** | `24GLO18IU` | L3 Génie Logiciel — IUT Ngaoundéré |
 
 ---
 
@@ -114,8 +114,8 @@ Base URL : `http://localhost:8080/api` — Réponses normalisées JSON (`success
 **Prérequis uniques :** **Git** et **Docker** (Docker Desktop sous Windows avec WSL 2 ou Docker Engine sous Linux ; 8 Go RAM recommandés).
 
 ```bash
-git clone https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus.git
-cd ift533-2026-p04-flottebus
+git clone https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu.git
+cd ift533-2026-p04-flottebu
 cp .env.example .env
 docker compose up -d --build
 docker compose exec app bash scripts/init.sh && docker compose exec app bash scripts/seed.sh && docker compose exec app bash scripts/demo.sh

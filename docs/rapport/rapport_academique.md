@@ -4,7 +4,8 @@
 *Université de Ngaoundéré — Institut Universitaire de Technologie (IUT)*  
 *Département de Génie Informatique — Licence 3 Génie Logiciel — Année Académique 2025/2026*  
 *Enseignant Responsable de l'UE : Équipe Pédagogique IFT533*  
-*Binôme P04 : Étudiants GL3*
+*Binôme P04 : BIYOGMAM JAMES PHILIPPE (`24GLO16IU`) & DAYA KPAO PRISCILLE URSUELLA (`24GLO18IU`)*  
+*Dépôt GitHub : `https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu`*
 
 ---
 

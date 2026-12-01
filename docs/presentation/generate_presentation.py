@@ -37,7 +37,7 @@ SLIDES = [
         "title": "FlotteBus : Gestion et Suivi Géospatial des Cars Interurbains",
         "subtitle": "Projet P04 — UE IFT533 (Bases de Données Non Structurées)",
         "meta": "Apache Cassandra 5.0 (Cluster 3 nœuds, RF=3) • Redis 7.4 • API REST PHP 8.2 • Docker Compose",
-        "footer": "Binôme P04 : [Nom 1 & Nom 2 à compléter] | L3 Génie Logiciel — IUT Université de Ngaoundéré | 2025 – 2026",
+        "footer": "Binôme P04 : BIYOGMAM JAMES PHILIPPE (24GLO16IU) & DAYA KPAO PRISCILLE URSUELLA (24GLO18IU) | L3 GL — IUT Ngaoundéré | 2025–2026",
         "notes": "Minute 0-1 : Présentation du binôme, du sujet P04 FlotteBus et du contexte camerounais."
     },
     {
@@ -270,7 +270,7 @@ SLIDES = [
         "title": "Démonstration (Reproductibilité & Scénario 5 min)",
         "left_title": "Reproductibilité en 5 commandes (E12)",
         "left_points": [
-            "1. git clone https://github.com/ShadowcodeAcademy/ift533-2026-p04-flottebus.git",
+            "1. git clone https://github.com/BJP-SERVICES/ift533-2026-p04-flottebu.git",
             "2. cp .env.example .env",
             "3. docker compose up -d --build",
             "4. docker compose exec app bash scripts/init.sh && bash scripts/seed.sh",
